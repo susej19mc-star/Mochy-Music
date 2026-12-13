@@ -99,6 +99,7 @@ import com.mochyy.mochymusic.constants.ThumbnailCornerRadius
 import com.mochyy.mochymusic.extensions.togglePlayPause
 import com.mochyy.mochymusic.ui.component.lookCover
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
+import com.mochyy.mochymusic.ui.utils.pointerInputSharedWithSiblings
 import com.mochyy.mochymusic.ui.utils.resize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -226,9 +227,12 @@ private class MorphEndpointsPx(
     val dpPx: Float,
     /** how far the controls under the cover were moved, px down; read while laying out */
     val coverOffset: () -> Float,
+    /** a module player's own cover box once it's been seen open, the cover flies there instead */
+    val targetArt: () -> FloatArray? = { null },
 ) {
     /** the full-size cover's box (x, y, width, height), its region moved with the controls under it */
     fun fullArt(): FloatArray {
+        targetArt()?.let { return it }
         val offset = coverOffset()
         if (offset == 0f) return floatArrayOf(fullArtXPx, fullArtYPx, fullArtWidthPx, fullArtHeightPx)
         val box = coverArtBoxF(boxedStage, fullWidthPx, fullHeightPx, statusTopPx, dpPx, offset)
@@ -284,8 +288,10 @@ private fun discWeight(
 // where the cover's box is (x, y, width, height) at sheet progress p and lyrics progress lp
 private fun MorphEndpointsPx.artRect(p: Float, hOffset: Float, lp: Float): FloatArray {
     val (fullX, fullY, fullW, fullH) = fullArt()
-    val grow = coverGrowth(p, growLate)
-    val travel = coverTravel(p, growLate)
+    // flying into a module's cover it zooms the whole way, the way the sheet rises, instead of growing only at the end
+    val late = growLate && targetArt() == null
+    val grow = coverGrowth(p, late)
+    val travel = coverTravel(p, late)
     val artW = lerpF(miniArtWidthPx, fullW, grow)
     val artH = lerpF(miniArtHeightPx, fullH, grow)
     // the middle travels and the size grows round it; with both on p that's the same straight line edge-to-edge always had
@@ -432,6 +438,8 @@ fun MorphingCover(
     ambient: AmbientColors? = null,
     // the new flagship's cover frosts into the backdrop by itself, so nothing is mirrored under it
     frostedCover: Boolean = false,
+    // a module player draws its own cover, and the mini player's flies into it once that cover was seen in an open player
+    moduleCover: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current
     val density = LocalDensity.current
@@ -547,7 +555,7 @@ fun MorphingCover(
     }
 
     val currentCoverOffset by androidx.compose.runtime.rememberUpdatedState(coverOffsetProvider)
-    val endpointsPx = remember(endpoints, density) {
+    val endpointsPx = remember(endpoints, density, moduleCover) {
         with(density) {
             MorphEndpointsPx(
                 miniArtWidthPx = endpoints.miniArtWidth.toPx(),
@@ -581,6 +589,7 @@ fun MorphingCover(
                 statusTopPx = statusBarTop.toPx(),
                 dpPx = density.density,
                 coverOffset = { currentCoverOffset() },
+                targetArt = if (moduleCover) ({ com.mochyy.mochymusic.ui.player.styles.ModuleCoverSlot.rect }) else ({ null }),
             )
         }
     }
@@ -826,10 +835,15 @@ fun MorphingCover(
                     .then(studioArtModifier)
                     .graphicsLayer {
                         val p = progressProvider()
-                        if (alternateStyle) alpha = (1f - p / 0.4f).coerceIn(0f, 1f)
+                        // flying into a module's own cover it stays whole until that cover takes over, otherwise it fades out by 40% open
+                        val intoModule = moduleCover && com.mochyy.mochymusic.ui.player.styles.ModuleCoverSlot.rect != null
+                        if (alternateStyle) {
+                            alpha = if (intoModule) 1f - com.mochyy.mochymusic.ui.player.styles.ModuleCoverSlot.handoff(p) else (1f - p / 0.4f).coerceIn(0f, 1f)
+                        }
 
-                        scaleX = animatedPauseScale
-                        scaleY = animatedPauseScale
+                        // the module's cover already shrinks itself when paused, and the box it flies to is that shrunk one
+                        scaleX = if (intoModule) 1f else animatedPauseScale
+                        scaleY = if (intoModule) 1f else animatedPauseScale
                         // a colour filter on a resizing layer allocates a unique exact-size offscreen fbo every frame of the spring, so apply it here only when settled and fold it into coverMorphFade's bucketed saveLayer while flying
                         val settled = p <= 0.001f || p >= 0.999f
                         val clipped = !isDiscStyle ||
@@ -845,10 +859,10 @@ fun MorphingCover(
                         val cardsLeaveFrame = squaredCards && p > 0.98f && lyricsProgressProvider() < 0.02f
                         clip = clipped && !cardsLeaveFrame
 
-                        val expandedRadius = if (coverStyle == PlayerCoverStyle.SQUARED) {
-                            SquaredCoverCornerRadius
-                        } else {
-                            0.dp
+                        val expandedRadius = when {
+                            intoModule -> com.mochyy.mochymusic.ui.player.styles.ModuleCoverSlot.corner
+                            coverStyle == PlayerCoverStyle.SQUARED -> SquaredCoverCornerRadius
+                            else -> 0.dp
                         }
                         // the corners round with the size, so a cover still travelling small keeps its thumbnail corners
                         val base = lerp(ThumbnailCornerRadius, expandedRadius, coverGrowth(p, endpointsPx.growLate))
@@ -1119,32 +1133,37 @@ fun MorphingCover(
                 if (onLongPressCover != null || onDoubleTapCover != null || onTapCover != null) {
                     com.mochyy.mochymusic.ui.utils.OwnScope {
                         if (longPressEnabled) {
+                            val likeAt: (Offset) -> Unit = { position ->
+                                val coordinates = artCoordinates[0]
+                                val onDoubleTap = currentOnDoubleTap
+                                if (coordinates != null && coordinates.isAttached && onDoubleTap != null) {
+                                    onDoubleTap(coordinates.localToRoot(position))
+                                }
+                            }
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .pointerInput(isDiscStyle) {
-                                        val likeAt: (Offset) -> Unit = { position ->
-                                            val coordinates = artCoordinates[0]
-                                            val onDoubleTap = currentOnDoubleTap
-                                            if (coordinates != null && coordinates.isAttached && onDoubleTap != null) {
-                                                onDoubleTap(coordinates.localToRoot(position))
+                                    .then(
+                                        if (isDiscStyle) {
+                                            // shared with the record under it, or this layer swallowed every touch and the turntable's arm could never be grabbed
+                                            Modifier.pointerInputSharedWithSiblings(isDiscStyle) {
+                                                // a record isn't the background so holding it opens nothing, and a touch beside it is left for the player's own hold
+                                                detectDiscDoubleTap(
+                                                    onDisc = { p -> com.mochyy.mochymusic.ui.player.customize.isOnDisc(currentCoverStyle, androidx.compose.ui.geometry.Size(size.width.toFloat(), size.height.toFloat()), p) },
+                                                    onDoubleTap = likeAt,
+                                                )
+                                            }
+                                        } else {
+                                            Modifier.pointerInput(isDiscStyle) {
+                                                detectTapGestures(
+                                                    // the cover opens the song's details, like its title does
+                                                    onTap = { currentOnTap?.invoke() },
+                                                    onLongPress = { currentOnLongPress?.invoke() },
+                                                    onDoubleTap = likeAt,
+                                                )
                                             }
                                         }
-                                        if (isDiscStyle) {
-                                            // a record isn't the background so holding it opens nothing, and a touch beside it is left for the player's own hold
-                                            detectDiscDoubleTap(
-                                                onDisc = { p -> com.mochyy.mochymusic.ui.player.customize.isOnDisc(currentCoverStyle, androidx.compose.ui.geometry.Size(size.width.toFloat(), size.height.toFloat()), p) },
-                                                onDoubleTap = likeAt,
-                                            )
-                                        } else {
-                                            detectTapGestures(
-                                                // the cover opens the song's details, like its title does
-                                                onTap = { currentOnTap?.invoke() },
-                                                onLongPress = { currentOnLongPress?.invoke() },
-                                                onDoubleTap = likeAt,
-                                            )
-                                        }
-                                    }
+                                    )
                                     .onGloballyPositioned { artCoordinates[0] = it }
                             )
                         }
@@ -1184,7 +1203,7 @@ fun MorphingCover(
                         alpha = (1f - (p / 0.5f)).coerceIn(0f, 1f)
                     }
             ) {
-                MiniPlayerButton(onClick = { playerConnection?.togglePlayPause() }) {
+                MiniPlayerButton(progressProvider = progressProvider, onClick = { playerConnection?.togglePlayPause() }) {
                     val tint = MaterialTheme.colorScheme.onSurface
                     // replay pops in for a finished song; play and pause swap with the flagship's squash
                     AnimatedContent(
@@ -1223,6 +1242,7 @@ fun MorphingCover(
                 val skipScope = rememberCoroutineScope()
                 val skipCycle = remember { SkipCycleState() }
                 MiniPlayerButton(
+                    progressProvider = progressProvider,
                     onClick = {
                         skipScope.launch { skipCycle.step() }
                         playerConnection?.let { connection ->
@@ -1267,6 +1287,7 @@ private fun MiniPreviousButton(progressProvider: () -> Float, endpointsPx: Morph
             }
     ) {
         MiniPlayerButton(
+            progressProvider = progressProvider,
             onClick = {
                 scope.launch { cycle.step() }
                 playerConnection?.seekToPrevious()
@@ -1296,10 +1317,13 @@ private val MiniIconSwap = (fadeIn(tween(160)) + scaleIn(tween(220, easing = Fas
 // one of the mini player's buttons: a round highlight comes up under the finger and the button squishes with it
 @Composable
 private fun MiniPlayerButton(
+    progressProvider: () -> Float,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    // gone by half open, but still tappable it sat invisible in the open player and a tap on that empty spot paused or skipped the song
+    val tappable by remember(progressProvider) { derivedStateOf { progressProvider() < 0.5f } }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1307,6 +1331,7 @@ private fun MiniPlayerButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = MiniButtonHighlight,
+                enabled = tappable,
                 onClick = onClick,
             ),
         contentAlignment = Alignment.Center,

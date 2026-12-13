@@ -609,6 +609,8 @@ fun HomeScreen(
     val revealSeen = rememberRevealSeenState()
 
     val quickPicksLazyGridState = rememberTrackGridState()
+    val historyGridState = rememberTrackGridState()
+    val accountPlaylistsRowState = rememberCardRowState()
     val recommendedForYouGridState = rememberTrackGridState()
     val forgottenFavoritesLazyGridState = rememberTrackGridState()
 
@@ -819,6 +821,7 @@ fun HomeScreen(
     val speedDialOwner = accountName.takeUnless { it.isBlank() || it == "Guest" }
 
     val ytItemCard: @Composable (CatalogItem) -> Unit = { item ->
+        val activeMeta = mediaMetadataState.value
         HomeCoverCard(
             title = item.title,
             subtitle = when (item) {
@@ -829,7 +832,7 @@ fun HomeScreen(
             },
             thumbnailUrl = item.thumbnail,
             circular = item is ArtistItem,
-            isActive = item.id in listOf(mediaMetadataState.value?.album?.id, mediaMetadataState.value?.id),
+            isActive = item.id == activeMeta?.album?.id || item.id == activeMeta?.id,
             isPlaying = isPlayingNow,
             sharedElementKey = when (item) {
                 is AlbumItem -> "album-${item.id}"
@@ -1168,7 +1171,7 @@ fun HomeScreen(
                                 homeItem("history_list", revealSeen, "trackGrid") {
                                     HomeTrackGrid(
                                         items = history,
-                                        state = rememberTrackGridState(),
+                                        state = historyGridState,
                                         rowSpacing = 6.dp,
                                         columnWidth = trackColumnWidth,
                                         key = { index, song -> "history_${index}_${song.id}" },
@@ -1314,7 +1317,7 @@ fun HomeScreen(
 
                                 homeItem("account_playlists_list", revealSeen, "cardRow") {
                                     LazyRow(
-                                        state = rememberCardRowState(),
+                                        state = accountPlaylistsRowState,
                                         contentPadding = PaddingValues(horizontal = HomeContentInset),
                                         horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing)
                                     ) {

@@ -1157,6 +1157,17 @@ interface DatabaseDao {
     @Query("UPDATE song SET genre = :genre WHERE id = :songId")
     fun setSongGenre(songId: String, genre: String)
 
+    // local files whose folder hasn't been worked out yet
+    @Query("SELECT * FROM song WHERE isLocal AND localFolder IS NULL AND localUri IS NOT NULL")
+    suspend fun localSongsWithoutFolder(): List<SongEntity>
+
+    @Query("UPDATE song SET localFolder = :folder WHERE id = :songId")
+    fun setLocalFolder(songId: String, folder: String)
+
+    // where each song sits on its album, so a folder holding one album plays in track order
+    @Query("SELECT * FROM song_album_map WHERE songId IN (:songIds)")
+    suspend fun songAlbumMaps(songIds: List<String>): List<SongAlbumMap>
+
     // songs the genres tab can sort: tagged files, plus anything saved, liked or played for a minute, which goes by its artist's genre
     @Transaction
     @Query(
@@ -1867,6 +1878,10 @@ interface DatabaseDao {
     // the songs imported from anywhere but the source, youtube sync passes its own source since the songs it brought in follow the youtube library so they may leave it again
     @Query("SELECT DISTINCT songId FROM imported_song WHERE source != :source")
     fun importedSongIdsExcept(source: String): List<String>
+
+    // the services a song was imported from, none when it came in some other way
+    @Query("SELECT source FROM imported_song WHERE songId = :songId")
+    fun importSourcesOf(songId: String): List<String>
 
     @Query("DELETE FROM imported_song WHERE songId = :songId AND source = :source")
     fun deleteImportedSong(songId: String, source: String)

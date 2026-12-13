@@ -265,7 +265,10 @@ private fun NavGraphBuilder.composable(
     content = { entry ->
         val scope = this
         com.mochyy.mochymusic.ui.theme.DetailAccentHost(entry, scope) {
-            com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+            // a module's page standing in here skips the route's own content, so it gets the page's animation scope from here and its covers can grow into pages
+            CompositionLocalProvider(com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope provides scope) {
+                com.mochyy.mochymusic.ui.screens.settings.modules.ModuleTakeover(route, entry) { scope.content(entry) }
+            }
         }
     },
 )
@@ -413,6 +416,24 @@ fun NavGraphBuilder.navigationBuilder(
                 com.mochyy.mochymusic.ui.screens.library.LibraryPlaylistsScreen(navController = navController, shelf = shelf)
             }
         }
+    }
+
+    // one folder of the local tab, the path rides as a query so the folder of files with no known place opens too
+    coverSourceComposable(
+        route = com.mochyy.mochymusic.ui.screens.library.LocalFolderRoutePattern,
+        arguments = listOf(
+            navArgument("path") {
+                type = NavType.StringType
+                defaultValue = ""
+            },
+        ),
+    ) {
+        com.mochyy.mochymusic.ui.screens.library.LocalFolderScreen(navController = navController)
+    }
+
+    // manage folders on the local tab, built from the settings rows
+    settingsGridComposable(com.mochyy.mochymusic.ui.screens.library.MusicFoldersRoute) {
+        com.mochyy.mochymusic.ui.screens.library.MusicFoldersScreen(navController = navController)
     }
 
     // Everything one service brought in, whatever playlist it went into: Imported from Spotify.
