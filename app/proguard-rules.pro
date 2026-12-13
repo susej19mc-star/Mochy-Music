@@ -143,12 +143,6 @@
     native <methods>;
 }
 
-# Module store native signing bridge
--keep class com.mochyy.mochymusic.modules.browser.StoreSignature { *; }
--keepclassmembers class com.mochyy.mochymusic.modules.browser.StoreSignature {
-    native <methods>;
-}
-
 ## Modules from a zip and compiled .mochypck packs
 # a pack's code reaches mochy through the bridge and serializable catalog/pack wire types
 -keep class com.mochyy.mochymusic.module.bridge.shared.** { *; }

@@ -2,8 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -349,15 +347,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 RecommendedCard(recommendations = recommendations, open = open)
 
-                                // a build without the module feed (most forks) has no store to open
-                                if (ModuleFeed.FeedUrl.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(14.dp))
-                                    ModuleStoreCard(
-                                        onClick = { open(ModuleBrowserRoute) },
-                                        modifier = Modifier.padding(horizontal = 20.dp),
-                                    )
-                                }
-
                                 Spacer(modifier = Modifier.height(18.dp))
 
                                 // Divider
@@ -492,13 +481,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             title = stringResource(R.string.settings),
             titleBlockHeight = SettingsTitleBlockHeight,
             titleContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = "Mochy",
-                        tint = Color.White,
-                        modifier = Modifier.size(SettingsMarkSize),
-                    )
+                Column {
                     Text(
                         text = stringResource(R.string.settings),
                         fontFamily = InterFontFamily,

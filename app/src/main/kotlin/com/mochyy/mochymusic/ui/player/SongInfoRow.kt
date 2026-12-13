@@ -302,20 +302,10 @@ internal fun SongInfoStill(
     }
 }
 
-// the chevron on its own, so its menu opening and its colour fade recompose this button and nothing around it
+// the other-menu button stays visually steady while its sheet opens
 @Composable
 private fun RowChevron(open: () -> Boolean, hidden: () -> Boolean, onClick: () -> Unit, modifier: Modifier) {
     val isOpen = open()
-    val arrowRotation by animateFloatAsState(
-        targetValue = if (isOpen) 180f else 0f,
-        label = "arrowRot",
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 380f)
-    )
-    val arrowScale by animateFloatAsState(
-        targetValue = if (isOpen) 0.86f else 1f,
-        label = "arrowScale",
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 380f)
-    )
     val chevronBgColor by animateColorAsState(
         targetValue = if (isOpen) Color.White.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.15f),
         label = "chevronBgColor",
@@ -327,15 +317,12 @@ private fun RowChevron(open: () -> Boolean, hidden: () -> Boolean, onClick: () -
         animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
     )
     PressScaleActionButton(
-        icon = R.drawable.expand_less,
+        icon = R.drawable.more_horiz,
         tint = chevronTint,
         containerColor = chevronBgColor,
         onClick = onClick,
         hasShadow = false,
         modifier = modifier.graphicsLayer {
-            rotationZ = arrowRotation
-            scaleX = arrowScale
-            scaleY = arrowScale
             alpha = if (isOpen || hidden()) 0f else 1f
         }
     )

@@ -58,20 +58,31 @@ import timber.log.Timber
 
 const val AccountImportRoutePattern = "account_import/{service}?resync={resync}&then={then}"
 
-fun accountImportRoute(service: AccountService) = "account_import/${service.route}"
+private val LinkableAccountServices = setOf(AccountService.SPOTIFY, AccountService.YOUTUBE_MUSIC)
+
+fun accountImportRoute(service: AccountService) =
+    if (service in LinkableAccountServices) "account_import/${service.route}" else ImportProvidersRoute
 
 /** the same sign-in, opened by a playlist's re-sync so it reads just that playlist again */
 fun accountResyncRoute(
     service: AccountService,
     playlistId: String,
-) = "account_import/${service.route}?resync=$playlistId"
+) = if (service in LinkableAccountServices) {
+    "account_import/${service.route}?resync=$playlistId"
+} else {
+    ImportProvidersRoute
+}
 
 /** what the page's resync argument says for re-sync all */
 const val ResyncAllArg = "all"
 
 /** re-sync all through each service's sign-in in turn, services first to last */
-fun accountResyncAllRoute(services: List<AccountService>) =
-    "account_import/${services.first().route}?resync=$ResyncAllArg&then=${services.drop(1).joinToString(",") { it.route }}"
+fun accountResyncAllRoute(services: List<AccountService>): String {
+    val linkableServices = services.filter { it in LinkableAccountServices }
+    return linkableServices.firstOrNull()?.let { first ->
+        "account_import/${first.route}?resync=$ResyncAllArg&then=${linkableServices.drop(1).joinToString(",") { it.route }}"
+    } ?: ImportProvidersRoute
+}
 
 /** reads musickit's own tokens once the user has signed in on music.apple.com */
 internal const val ApplePageProbeJs = """

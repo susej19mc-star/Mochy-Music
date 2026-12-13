@@ -78,6 +78,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
     val profiles by Profiles.profiles.collectAsState()
     val activeId by Profiles.activeId.collectAsState()
     val profile = profiles.firstOrNull { it.id == (profileId ?: activeId) }
+    val (profileWallpaper, onProfileWallpaperChange) = com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.ProfileBackgroundKey, "")
     var name by rememberSaveable { mutableStateOf(currentName) }
     // a picked picture goes through the cropper first; only the cropped copy is kept
     var uncropped by remember { mutableStateOf<Uri?>(null) }
@@ -134,6 +135,14 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
             Text(stringResource(R.string.profile_picture_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             EditablePhoto(photo = cropped ?: currentPhoto, onClick = ::pickPhoto)
+            if (profileId == null) {
+                Spacer(Modifier.height(24.dp))
+                com.mochyy.mochymusic.ui.component.BackgroundPickerSection(
+                    title = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.profile_background),
+                    selection = profileWallpaper,
+                    onSelectionChange = onProfileWallpaperChange,
+                )
+            }
             if (profile != null) {
                 Spacer(Modifier.height(24.dp))
                 PasscodeButtons(profile, popup)

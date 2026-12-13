@@ -117,7 +117,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.util.UUID
 
-private val CoverRoutes = listOf("album/", "local_playlist/", "online_playlist/", "auto_playlist/", "module_store/")
+private val CoverRoutes = listOf("album/", "local_playlist/", "online_playlist/", "auto_playlist/")
 
 private fun String?.opensFromCover(): Boolean = this != null && CoverRoutes.any { startsWith(it) }
 
@@ -695,46 +695,6 @@ fun NavGraphBuilder.navigationBuilder(
             focus = com.mochyy.mochymusic.modules.graph.Slot.fromWire(entry.arguments?.getString("focus")),
         )
     }
-    // expands from the Module store card in Settings grid, and also acts as a cover source when a module opens its store page
-    settingsGridComposable(
-        route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute,
-        exitTransition = { libraryExitTo(targetState.destination.route) },
-        popEnterTransition = { coverReturnFrom(initialState.destination.route) },
-    ) {
-        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserScreen(navController = navController)
-    }
-    // one of the store's charts on its own page, on the store's own list so it never asks the feed again
-    coverSourceComposable(
-        route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleChartRoutePattern,
-        arguments = listOf(navArgument("chart") { type = NavType.StringType }),
-    ) { entry ->
-        val browser = remember(entry) { navController.getBackStackEntry(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) }
-        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleChartScreen(
-            navController = navController,
-            chart = com.mochyy.mochymusic.modules.browser.StoreChart.fromWire(entry.arguments?.getString("chart"))
-                ?: com.mochyy.mochymusic.modules.browser.StoreChart.Popular,
-            viewModel = hiltViewModel(browser),
-        )
-    }
-    composable(
-        route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleStoreRoutePattern,
-        arguments = listOf(navArgument("post") { type = NavType.StringType }),
-        enterTransition = { fadeIn(tween(300)) },
-        popExitTransition = {
-            scaleOut(animationSpec = tween(260), targetScale = 0.82f, transformOrigin = TransformOrigin(0.5f, 0.22f)) + fadeOut(tween(180))
-        },
-    ) { entry ->
-        // the store page borrows the browser's list, so opening a module never waits on the feed again
-        val browser = remember(entry) { navController.getBackStackEntry(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) }
-        CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            com.mochyy.mochymusic.ui.screens.settings.modules.ModuleStoreScreen(
-                navController = navController,
-                post = entry.arguments?.getString("post").orEmpty(),
-                viewModel = hiltViewModel(browser),
-            )
-        }
-    }
-
     composable(
         route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleRoutePattern,
         arguments = listOf(navArgument("id") { type = NavType.StringType }),

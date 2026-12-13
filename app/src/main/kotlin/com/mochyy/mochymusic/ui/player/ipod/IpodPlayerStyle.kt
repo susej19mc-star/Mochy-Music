@@ -51,11 +51,8 @@ import com.mochyy.mochymusic.ui.player.styles.rememberStyleShowing
 import com.mochyy.mochymusic.ui.player.styles.whileStyleInteractive
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
-import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
-import com.mochyy.mochymusic.constants.PlayerStatusBarKey
 import com.mochyy.mochymusic.ui.player.findActivity
 import com.mochyy.mochymusic.ui.theme.ForceDarkTheme
-import com.mochyy.mochymusic.utils.rememberPreference
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -71,7 +68,7 @@ fun IpodPlayerStyle(modifier: Modifier = Modifier, preview: Boolean = false) {
     val topInset = bars.getTop(density)
     val bottomInset = bars.getBottom(density)
     val look = rememberIpodLook()
-    val (statusBarShown) = rememberPreference(PlayerStatusBarKey, defaultValue = PlayerStatusBarDefault)
+    val statusBarShown = true
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()

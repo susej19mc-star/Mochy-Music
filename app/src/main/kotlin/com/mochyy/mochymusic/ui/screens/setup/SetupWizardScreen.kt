@@ -76,7 +76,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSetupPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.RestoringPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SyncOptionsPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.TermsPage
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.TutorialPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.WelcomeBackPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.WhatToSyncPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.WipeCurtain
@@ -101,14 +100,12 @@ private enum class Step {
     ImportAsk, Providers, ProviderSetup, WhatToSync, SyncOptions,
     WelcomeBack, Restoring,
     Profile, Hello, BlurWarning,
-    ModulePack, Essentials, TutorialEditor, TutorialGestures, TutorialMenu,
+    ModulePack, Essentials,
     Done,
 }
 
 /** pages that play once and move on by themselves, back never returns to them */
 private val AutoSteps = setOf(Step.Hello, Step.Done, Step.Restoring)
-
-private val TutorialSteps = listOf(Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu)
 
 // eases in and out like a slow breath, so the sweep never jolts and keeps its pace through the middle
 private val CurtainEasing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
@@ -116,7 +113,7 @@ private val CurtainEasing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
 private val ZipTypes = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
 private val CsvTypes = arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")
 
-/** the onboarding flow: welcome, terms, new or returning, import or restore, profile card, hello, warnings, an essential pack, the tutorial, done */
+/** the onboarding flow: welcome, terms, import or restore, profile setup, essential pack, done */
 @Composable
 fun SetupWizardScreen(
     onComplete: (String, Uri?) -> Unit,
@@ -174,7 +171,7 @@ fun SetupWizardScreen(
             cardNumber = profile.cardNumber ?: vm.cardNumber,
             joinedText = vm.joinedText(profile.joinedEpochDay),
         )
-        history.add(if (essentials.hasOne()) Step.TutorialEditor else Step.ModulePack)
+        history.add(if (essentials.hasOne()) Step.Done else Step.ModulePack)
     }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
@@ -373,9 +370,9 @@ fun SetupWizardScreen(
 
     val card = restoredCard ?: CardInfo(username = username, photo = profilePicUri, cardNumber = vm.cardNumber, joinedText = stringResource(R.string.profile_joined_at, vm.joinedDateText))
 
-    // someone who already has an essential pack (setup run again, say) goes straight on to the tutorial
+    // someone who already has an essential pack (setup run again, say) skips straight to the finish
     fun afterSettings(replaceCurrent: Boolean = false) {
-        scope.launch { go(if (essentials.hasOne()) Step.TutorialEditor else Step.ModulePack, replaceCurrent = replaceCurrent) }
+        scope.launch { go(if (essentials.hasOne()) Step.Done else Step.ModulePack, replaceCurrent = replaceCurrent) }
     }
 
     // after hello: the blur warning only on a phone that struggles with it, then on to the packs
@@ -571,7 +568,7 @@ fun SetupWizardScreen(
                                     essentials.load()
                                     go(Step.Essentials)
                                 },
-                                onSkip = { if (packOnly) onModulePackDone() else go(Step.TutorialEditor) },
+                                onSkip = { if (packOnly) onModulePackDone() else go(Step.Done) },
                             )
 
                             Step.Essentials -> EssentialsPage(
@@ -582,19 +579,9 @@ fun SetupWizardScreen(
                                 problem = essentials.problem?.let { stringResource(it) },
                                 onPick = essentials::install,
                                 onRetry = essentials::retry,
-                                onContinue = { if (packOnly) onModulePackDone() else go(Step.TutorialEditor) },
+                                onContinue = { if (packOnly) onModulePackDone() else go(Step.Done) },
                                 onBack = ::back,
                             )
-
-                            Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu -> {
-                                val page = TutorialSteps.indexOf(current)
-                                val next = TutorialSteps.getOrNull(page + 1) ?: Step.Done
-                                TutorialPage(
-                                    page = page,
-                                    onNext = { go(next) },
-                                    onSkip = { go(next) },
-                                )
-                            }
 
                             Step.Done -> DoneStep(
                                 card = card,

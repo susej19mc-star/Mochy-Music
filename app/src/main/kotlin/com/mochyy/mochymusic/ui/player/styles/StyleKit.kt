@@ -57,6 +57,10 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -520,7 +524,7 @@ fun Modifier.styleSongSwipe(
 /** A flick faster than this skips however short it was. */
 private val SwipeFling = 500.dp
 
-// the chevron and its little menu (lyrics, shuffle, repeat, other menu, edit player), opening away from the edge it sits on; call it last so it draws over the style
+// the direct Other menu shortcut, anchored at the edge it sits on; call it last so it draws over the style
 @Composable
 fun BoxScope.StyleMenu(
     open: Boolean,
@@ -675,16 +679,18 @@ fun BoxScope.StyleMenu(
                     bottom = if (atBottom) edge else 0.dp,
                 ),
         ) {
-            MenuChevron(open, buttonTones, chevronSize, pill, opensDown = !atBottom, onOpenChange, chevron)
+            MenuChevron(open, buttonTones, chevronSize, pill, opensDown = !atBottom, onOpenChange, chevron, onDirectClick = actions.onOtherMenu)
         }
     }
 }
 
-// the menu's button, a chevron like the turntable's pointing the way the menu opens and flipping round once it's open
+// the player's Other menu button; other designs can still use its optional chevron behavior
 @Composable
-internal fun MenuChevron(open: Boolean, tones: StyleTones, size: Dp, pill: Boolean, opensDown: Boolean, onOpenChange: (Boolean) -> Unit, art: ChevronArt? = null) {
+internal fun MenuChevron(open: Boolean, tones: StyleTones, size: Dp, pill: Boolean, opensDown: Boolean, onOpenChange: (Boolean) -> Unit, art: ChevronArt? = null, onDirectClick: (() -> Unit)? = null) {
     val turn = remember { Animatable(if (open) 1f else 0f) }
-    LaunchedEffect(open) { turn.animateTo(if (open) 1f else 0f, spring(dampingRatio = 0.55f, stiffness = 380f)) }
+    LaunchedEffect(open, onDirectClick != null) {
+        if (onDirectClick == null) turn.animateTo(if (open) 1f else 0f, spring(dampingRatio = 0.55f, stiffness = 380f))
+    }
     val picture = if (open) art?.pictureOpen ?: art?.picture else art?.picture
     val turns = art?.turns ?: true
     val effectiveShape = art?.shape ?: if (com.mochyy.mochymusic.ui.theme.LookShapes.square) androidx.compose.foundation.shape.RoundedCornerShape(0.dp) else CircleShape
@@ -700,6 +706,32 @@ internal fun MenuChevron(open: Boolean, tones: StyleTones, size: Dp, pill: Boole
             ink = com.mochyy.mochymusic.ui.theme.LookTheme.ink ?: tones.ink,
         )
     } else tones
+    if (onDirectClick != null) {
+        val label = androidx.compose.ui.res.stringResource(R.string.ps_action_other_menu)
+        val openOtherMenu = {
+            onOpenChange(false)
+            onDirectClick()
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .semantics { contentDescription = label; role = Role.Button }
+                .clickable(onClick = openOtherMenu),
+        ) {
+            Text(text = label, style = com.mochyy.mochymusic.ui.player.chevronMenuLabelStyle(effectiveTones.ink, 13.sp))
+            StyleCircle(
+                icon = R.drawable.more_horiz,
+                tones = effectiveTones,
+                size = size,
+                pill = pill,
+                onClick = openOtherMenu,
+                shape = effectiveShape,
+                ring = effectiveRing,
+            )
+        }
+        return
+    }
     val customGlyph = com.mochyy.mochymusic.ui.theme.LookTheme.dropdownConfig.let { cfg ->
         if (open) (cfg.chevronOpen ?: cfg.chevron) else cfg.chevron
     }
@@ -711,7 +743,7 @@ internal fun MenuChevron(open: Boolean, tones: StyleTones, size: Dp, pill: Boole
                 .clip(effectiveShape)
                 .background(effectiveTones.chip)
                 .then(if (effectiveRing != null) Modifier.border(effectiveRing, effectiveShape) else Modifier)
-                .clickable { onOpenChange(!open) },
+                .clickable { onDirectClick?.invoke() ?: onOpenChange(!open) },
         ) {
             Text(
                 text = customGlyph,
@@ -724,11 +756,11 @@ internal fun MenuChevron(open: Boolean, tones: StyleTones, size: Dp, pill: Boole
         return
     }
     StyleCircle(
-        icon = R.drawable.expand_less,
+        icon = if (onDirectClick == null) R.drawable.expand_less else R.drawable.more_horiz,
         tones = effectiveTones,
         size = size,
         pill = pill,
-        onClick = { onOpenChange(!open) },
+        onClick = { onDirectClick?.invoke() ?: onOpenChange(!open) },
         picture = picture,
         shape = effectiveShape,
         pictureTint = art?.tint,

@@ -117,8 +117,6 @@ import com.mochyy.mochymusic.module.catalog.PlaylistItem
 import com.mochyy.mochymusic.module.catalog.SongItem
 import com.mochyy.mochymusic.module.catalog.WatchEndpoint
 import com.mochyy.mochymusic.module.catalog.CatalogItem
-import com.mochyy.mochymusic.constants.HomeStyle
-import com.mochyy.mochymusic.constants.HomeStyleKey
 import com.mochyy.mochymusic.constants.HomeHiddenSectionsKey
 import com.mochyy.mochymusic.constants.HomeSectionOrderKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
@@ -140,7 +138,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.ArtistListCard
 import com.mochyy.mochymusic.ui.component.BonesHost
 import com.mochyy.mochymusic.ui.component.coverTintBackground
-import com.mochyy.mochymusic.ui.component.HeroCarousel
 import com.mochyy.mochymusic.ui.screens.recap.showRewarpStory
 import com.mochyy.mochymusic.ui.screens.recap.showRewrapCard
 import com.mochyy.mochymusic.ui.component.SpeedDialSheet
@@ -149,13 +146,10 @@ import com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
 import com.mochyy.mochymusic.ui.component.HomeContentInset
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
-import com.mochyy.mochymusic.ui.component.HomeCompactTopBones
 import com.mochyy.mochymusic.ui.component.HomeCoverCard
 import com.mochyy.mochymusic.ui.component.HomeHopInCard
-import com.mochyy.mochymusic.ui.component.HomeTopGlow
 import com.mochyy.mochymusic.ui.component.homeRowHeight
 import com.mochyy.mochymusic.ui.component.HomeSectionBones
-import com.mochyy.mochymusic.ui.component.HeroCarouselBones
 import com.mochyy.mochymusic.ui.launch.launchMarkTarget
 import com.mochyy.mochymusic.ui.launch.launchRise
 import com.mochyy.mochymusic.ui.launch.rememberLaunchHold
@@ -310,30 +304,6 @@ private fun <T> HomeTrackGrid(
             Box(modifier = Modifier.width(columnWidth)) {
                 content(index, item)
             }
-        }
-    }
-}
-
-/** the listen now and hop in tops: room for the top bar, then the section over a glow of its own covers' colours */
-@Composable
-private fun HomeCompactTop(
-    glowCoverUrls: List<String>,
-    glowVisibility: () -> Float,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val topInset = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
-    Box {
-        // outside the launch rise, so the glow never slides down off the top edge while the intro plays
-        HomeTopGlow(
-            coverUrls = glowCoverUrls,
-            depth = topInset + 150.dp,
-            visibility = glowVisibility,
-            modifier = Modifier.matchParentSize(),
-        )
-        Column(modifier = Modifier.launchRise(order = 1)) {
-            Spacer(Modifier.height(topInset + 78.dp))
-            content()
-            Spacer(Modifier.height(34.dp))
         }
     }
 }
@@ -509,7 +479,6 @@ private val HomeTopBarRise = 16.dp
 // home before the player service is up, the top bar, hero and bones in exactly the same places so the swap to the real thing can't be seen
 @Composable
 private fun HomeShell() {
-    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
     val profilePicUri by rememberPreference(ProfilePicUriKey, "")
     val profileImageUrl = profilePicUri
         .takeIf { it.isNotBlank() }
@@ -517,16 +486,8 @@ private fun HomeShell() {
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            if (homeStyle == HomeStyle.MOCHYY) {
-                HeroCarouselBones(modifier = Modifier.launchRise(order = 1))
-            } else {
-                Spacer(Modifier.height(WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 82.dp))
-                BonesHost(modifier = Modifier.launchRise(order = 1)) {
-                    HomeCompactTopBones(isHopIn = homeStyle == HomeStyle.HOP_IN)
-                }
-                Spacer(Modifier.height(34.dp))
-            }
-            BonesHost(modifier = Modifier.launchRise(order = 2)) {
+            Spacer(Modifier.height(WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 72.dp))
+            BonesHost(modifier = Modifier.launchRise(order = 1)) {
                 repeat(2) {
                     HomeSectionBones()
                     Spacer(modifier = Modifier.height(34.dp))
@@ -619,78 +580,9 @@ fun HomeScreen(
     val accountPlaylists by viewModel.accountPlaylists.collectAsState()
     val localPlaylists by viewModel.localPlaylists.collectAsState()
     val libraryArtists by viewModel.libraryArtists.collectAsState()
-    // playlists the user made (or imported), put forward in the hero; Play loads and queues them
-    val heroScope = rememberCoroutineScope()
-    val playlistPicks = remember(localPlaylists) {
-        localPlaylists.orEmpty()
-            .filter { it.playlist.isEditable && it.songCount > 0 && it.id != "liked" }
-            .shuffled()
-            .take(2)
-            .map { playlist ->
-                com.mochyy.mochymusic.ui.component.PlaylistPickItem(
-                    id = playlist.id,
-                    name = playlist.playlist.name,
-                    thumbnailUrl = playlist.playlist.thumbnailUrl ?: playlist.thumbnails.firstOrNull(),
-                ) {
-                    heroScope.launch(Dispatchers.IO) {
-                        val songs = viewModel.database.playlistSongs(playlist.id).first()
-                            .sortedBy { it.map.position }
-                            .map { it.song.toMediaItem() }
-                        if (songs.isEmpty()) return@launch
-                        withContext(Dispatchers.Main) {
-                            playerConnection.playQueue(
-                                ListQueue(
-                                    title = playlist.playlist.name,
-                                    items = songs,
-                                    playlistId = playlist.id,
-                                    disableShuffle = playlist.playlist.mixItEnabled,
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-    }
-    // a new install's hero, what was just imported or else a song from each artist picked in onboarding, or the artists themselves if their songs couldn't be fetched
-    val starterSongs by viewModel.starterSongs.collectAsState()
-    val starterItems = remember(localPlaylists, libraryArtists, starterSongs) {
-        val imported = localPlaylists.orEmpty()
-            .filter { it.songCount > 0 && it.id != "liked" }
-            .take(5)
-            .map {
-                com.mochyy.mochymusic.ui.component.StarterItem(
-                    kind = com.mochyy.mochymusic.ui.component.StarterItem.Kind.Playlist,
-                    id = it.id,
-                    title = it.playlist.name,
-                    detail = "${it.songCount} songs",
-                    thumbnailUrl = it.thumbnails.firstOrNull() ?: it.playlist.thumbnailUrl,
-                )
-            }
-        val songs = starterSongs
-        imported.ifEmpty {
-            when {
-                // still being asked for; the hero holds its bones meanwhile
-                songs == null -> emptyList()
-                songs.isNotEmpty() -> songs.map {
-                    com.mochyy.mochymusic.ui.component.StarterSongItem(it.song, it.artistName, it.artistThumbnail)
-                }
-                else -> libraryArtists.map {
-                    com.mochyy.mochymusic.ui.component.StarterItem(
-                        kind = com.mochyy.mochymusic.ui.component.StarterItem.Kind.Artist,
-                        id = it.id,
-                        title = it.artist.name,
-                        detail = "",
-                        thumbnailUrl = it.artist.thumbnailUrl,
-                    )
-                }
-            }
-        }
-    }
     val homePage by viewModel.homePage.collectAsState()
     val userRecommendedSongs by viewModel.userRecommendedSongs.collectAsState()
     val promotedHomeSectionIndex by viewModel.promotedHomeSectionIndex.collectAsState()
-    val dailyDiscover by viewModel.dailyDiscover.collectAsState()
-    val similarRecommendations by viewModel.similarRecommendations.collectAsState()
     val communityPlaylists by viewModel.communityPlaylists.collectAsState()
     val recentlyPlayed by viewModel.recentlyPlayed.collectAsState()
     val mostPlayedSongsForHome by viewModel.mostPlayedSongsForHome.collectAsState()
@@ -706,7 +598,6 @@ fun HomeScreen(
 
     val speedDialItems by viewModel.speedDialItems.collectAsState()
     val pinnedItems by viewModel.pinnedItems.collectAsState()
-    val lastPlayedSong by viewModel.lastPlayedSong.collectAsState()
 
     val isLoading: Boolean by viewModel.isLoading.collectAsState()
     val isLoadingMore by viewModel.isLoadingMore.collectAsState()
@@ -717,46 +608,9 @@ fun HomeScreen(
     val isFirstLoad = isLoading || keepListening == null || launchHold
     val revealSeen = rememberRevealSeenState()
 
-    // the gacha's reel, songs you play most, favourites you've drifted from, recommendations and recent plays mixed together, only ones with a cover so the reel nevr shows a blank
-    val gachaPool = remember(mostPlayedSongsForHome, forgottenFavorites, dailyDiscover, recentHistorySongs, keepListening) {
-        buildList {
-            mostPlayedSongsForHome?.forEach { add(it.toMediaMetadata()) }
-            forgottenFavorites?.forEach { add(it.toMediaMetadata()) }
-            dailyDiscover?.forEach { discover -> (discover.recommendation as? SongItem)?.let { add(it.toMediaMetadata()) } }
-            recentHistorySongs?.forEach { add(it.toMediaMetadata()) }
-            keepListening?.filterIsInstance<Song>()?.forEach { add(it.toMediaMetadata()) }
-        }
-            .filter { !it.thumbnailUrl.isNullOrEmpty() }
-            .distinctBy { it.id }
-    }
-
-    val startListeningGridState = rememberTrackGridState()
     val quickPicksLazyGridState = rememberTrackGridState()
     val recommendedForYouGridState = rememberTrackGridState()
     val forgottenFavoritesLazyGridState = rememberTrackGridState()
-    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
-
-    val startListeningSongs = remember(keepListening, recentHistorySongs, mostPlayedSongsForHome, forgottenFavorites) {
-        buildList<Song> {
-            keepListening?.filterIsInstance<Song>()?.forEach { add(it) }
-            recentHistorySongs?.forEach { add(it) }
-            mostPlayedSongsForHome?.forEach { add(it) }
-            forgottenFavorites?.forEach { add(it) }
-        }
-            .distinctBy { it.id }
-            .take(18)
-    }
-
-    val hopInLocalItems = remember(recentlyPlayed, keepListening, localPlaylists, mostPlayedSongsForHome) {
-        buildList<LocalItem> {
-            recentlyPlayed?.forEach { add(it) }
-            keepListening?.forEach { add(it) }
-            localPlaylists?.filter { it.songCount > 0 }?.forEach { add(it) }
-            mostPlayedSongsForHome?.forEach { add(it) }
-        }
-            .distinctBy { "${it.javaClass.simpleName}_${it.id}" }
-            .take(6)
-    }
 
     val accountName by viewModel.accountName.collectAsState()
     val accountImageUrl by viewModel.accountImageUrl.collectAsState()
@@ -784,31 +638,9 @@ fun HomeScreen(
 
     val lazylistState = rememberLazyListState()
 
-    val carouselHeightDp = com.mochyy.mochymusic.ui.component.heroHeight()
-    val collapseDistancePx = with(LocalDensity.current) {
-        if (homeStyle == HomeStyle.MOCHYY) carouselHeightDp.toPx() else 140.dp.toPx()
-    }
-
-    val firstItemScrollOffset by remember(collapseDistancePx) {
-        derivedStateOf {
-            if (lazylistState.firstVisibleItemIndex == 0) {
-                lazylistState.firstVisibleItemScrollOffset.toFloat()
-            } else {
-                collapseDistancePx
-            }
-        }
-    }
-    val heroScrollProgress by remember(collapseDistancePx) {
-        derivedStateOf {
-            (firstItemScrollOffset / collapseDistancePx).coerceIn(0f, 1f)
-        }
-    }
-
-    val heroScrollProgressProvider = remember { { heroScrollProgress } }
-    // the compact tops' cover glow fades out as the list scrolls up under the top bar
-    val topGlowVisibility = remember { { 1f - heroScrollProgress } }
-    // the glass layer only switches on or off once, so reading the raw progress would redraw the list on every scroll frame
-    val heroGlassActive = remember { derivedStateOf { heroScrollProgress > 0f } }
+    val heroScrollProgress = 1f
+    val heroScrollProgressProvider = remember { { 1f } }
+    val heroGlassActive = remember { derivedStateOf { false } }
 
     // home's own entry, the one a tap on its tab flags, following the current entry recomposed all of home on every navigation in the heavy first frame of a page opening
     val backStackEntry = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current
@@ -984,26 +816,7 @@ fun HomeScreen(
     val rewrapCard = com.mochyy.mochymusic.ui.component.rememberRewrapHero()
 
     // the speed dial's covers for the hero card, and the sheet it summons
-    val speedDialCovers = remember(speedDialItems) {
-        speedDialItems.mapNotNull { it.thumbnail?.takeIf(String::isNotEmpty) }.distinct().take(16)
-    }
     val speedDialOwner = accountName.takeUnless { it.isBlank() || it == "Guest" }
-    val openSpeedDial: () -> Unit = {
-        menuState.show(fullBleed = true) {
-            SpeedDialSheet(
-                items = viewModel.speedDialItems,
-                pinnedItems = viewModel.pinnedItems,
-                ownerName = speedDialOwner,
-                avatarUrl = profileImageUrl,
-                onOpen = { item ->
-                    menuState.dismissAll()
-                    openLibraryItem(item, navController, playerConnection)
-                },
-                onMenu = showYtItemMenu,
-                onDismiss = menuState::dismissAll,
-            )
-        }
-    }
 
     val ytItemCard: @Composable (CatalogItem) -> Unit = { item ->
         HomeCoverCard(
@@ -1204,8 +1017,7 @@ fun HomeScreen(
                 .mapIndexed { index, section -> index to section }
                 .filter { (index, section) ->
                     index != promotedHomeSectionIndex &&
-                        feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
-                        !(section.isSpeedDial && homeStyle == HomeStyle.MOCHYY)
+                        feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos
                 }
             homePageSections.firstOrNull()?.let { (index, section) -> list.add(HomeSection.HomePageSection(index, section.title)) }
             if (allTimeHits?.isNotEmpty() == true) list.add(HomeSection.AllTimeHits)
@@ -1260,80 +1072,6 @@ fun HomeScreen(
             val videoRowCard: @Composable (HomeVideo) -> Unit = { video -> videoCard(video, videoCardWidth) }
             val hopInColumns = if (maxWidth >= 600.dp) 3 else 2
 
-            val hopInCard: @Composable (LocalItem, Modifier) -> Unit = { localItem, cardModifier ->
-                val (onClick, onLongClick) = when (localItem) {
-                    is Song -> Pair<() -> Unit, () -> Unit>({ playSong(localItem) }, { showSongMenu(localItem) })
-                    is Album -> Pair<() -> Unit, () -> Unit>(
-                        { navController.navigate("album/${localItem.id}") },
-                        {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            menuState.show {
-                                AlbumMenu(originalAlbum = localItem, navController = navController, onDismiss = menuState::dismiss)
-                            }
-                        }
-                    )
-                    is Artist -> Pair<() -> Unit, () -> Unit>(
-                        { navController.navigate("artist/${localItem.id}") },
-                        {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            menuState.show {
-                                ArtistMenu(originalArtist = localItem, coroutineScope = scope, onDismiss = menuState::dismiss)
-                            }
-                        }
-                    )
-                    is Playlist -> Pair<() -> Unit, () -> Unit>(
-                        { openLocalPlaylist(localItem.id) },
-                        { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
-                    )
-                }
-                val playlist = localItem as? Playlist
-                HomeHopInCard(
-                    title = localItem.title,
-                    subtitle = when (localItem) {
-                        is Song -> localItem.artists.joinToString(", ") { it.name }
-                        is Album -> localItem.artists.joinToString(", ") { it.name }
-                        is Playlist -> pluralStringResource(R.plurals.n_song, localItem.songCount, localItem.songCount)
-                        is Artist -> null
-                    },
-                    thumbnailUrl = playlist?.thumbnails?.firstOrNull() ?: localItem.thumbnailUrl,
-                    isActive = when (localItem) {
-                        is Song -> localItem.id == mediaMetadataState.value?.id
-                        is Album -> localItem.id == mediaMetadataState.value?.album?.id
-                        else -> false
-                    },
-                    isPlaying = isPlayingNow,
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    sharedElementKey = when (localItem) {
-                        is Album -> "album-${localItem.id}"
-                        is Playlist -> "playlist-${localItem.id}"
-                        else -> null
-                    },
-                    cover = when {
-                        playlist == null -> null
-                        playlist.id == "liked" -> { size, shape ->
-                            LikedSongsThumbnail(size = size, shape = shape)
-                        }
-                        else -> { size, shape ->
-                            PlaylistThumbnail(
-                                thumbnails = playlist.thumbnails,
-                                size = size,
-                                shape = shape,
-                                placeHolder = {
-                                    Icon(
-                                        painter = painterResource(R.drawable.queue_music),
-                                        contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.6f),
-                                        modifier = Modifier.size(size / 3)
-                                    )
-                                },
-                            )
-                        }
-                    },
-                    modifier = cardModifier,
-                )
-            }
-
             val homeGlassState = remember { GlassState() }
 
             Box(
@@ -1354,98 +1092,12 @@ fun HomeScreen(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
-                when (homeStyle) {
-                    HomeStyle.MOCHYY -> {
-                        item(key = "hero", contentType = "hero") {
-                            HeroCarousel(
-                                keepListening = keepListening,
-                                lastPlayedSong = mediaMetadataState.value ?: lastPlayedSong,
-                                dailyDiscover = dailyDiscover,
-                                playerConnection = playerConnection,
-                                navController = navController,
-                                heroScrollProgressProvider = heroScrollProgressProvider,
-                                isLoading = isFirstLoad || starterSongs == null,
-                                hold = launchHold,
-                                gachaPool = gachaPool,
-                                starterItems = starterItems,
-                                playlistPicks = playlistPicks,
-                                similarRecommendations = similarRecommendations,
-                                onRepeat = mostPlayedSongsForHome,
-                                forgottenFavorites = forgottenFavorites,
-                                speedDialCovers = speedDialCovers,
-                                onSummonSpeedDial = openSpeedDial,
-                                rewrap = rewrapCard,
-                                onOpenRewrap = { menuState.showRewarpStory() },
-                                onShareRewrap = { card -> menuState.showRewrapCard(card.bundle) },
-                                modifier = Modifier.launchRise(order = 1),
-                            )
-                        }
-                    }
-                    HomeStyle.LISTEN_NOW -> {
-                        item(key = "hero_listen_now", contentType = "hero_compact") {
-                            // no glow under the launch bones; it fades in with the songs
-                            val glowCoverUrls = remember(startListeningSongs, launchHold) {
-                                if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
-                            }
-                            HomeCompactTop(glowCoverUrls, topGlowVisibility) {
-                                if (launchHold || (isFirstLoad && startListeningSongs.isEmpty())) {
-                                    BonesHost {
-                                        HomeCompactTopBones(isHopIn = false)
-                                    }
-                                } else if (startListeningSongs.isNotEmpty()) {
-                                    HomeSectionTitle(title = stringResource(R.string.home_start_listening))
-                                    HomeTrackGrid(
-                                        items = startListeningSongs,
-                                        state = startListeningGridState,
-                                        rowSpacing = 6.dp,
-                                        columnWidth = trackColumnWidth,
-                                        key = { _, song -> "listen_now_${song.id}" },
-                                        content = trackRow,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    HomeStyle.HOP_IN -> {
-                        item(key = "hero_hop_in", contentType = "hero_compact") {
-                            // a library playlist's own thumbnailUrl is always null; its covers live in thumbnails
-                            val glowCoverUrls = remember(hopInLocalItems, launchHold) {
-                                if (launchHold) emptyList()
-                                else hopInLocalItems.mapNotNull { (it as? Playlist)?.thumbnails?.firstOrNull() ?: it.thumbnailUrl }.take(2)
-                            }
-                            HomeCompactTop(glowCoverUrls, topGlowVisibility) {
-                                if (launchHold || (isFirstLoad && hopInLocalItems.isEmpty())) {
-                                    BonesHost {
-                                        HomeCompactTopBones(isHopIn = true)
-                                    }
-                                } else if (hopInLocalItems.isNotEmpty()) {
-                                    HomeSectionTitle(title = stringResource(R.string.home_hop_in))
-                                    val visibleItems = hopInLocalItems.take(hopInColumns * 2)
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = HomeContentInset),
-                                    ) {
-                                        visibleItems.chunked(hopInColumns).forEach { rowItems ->
-                                            Row(
-                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                                modifier = Modifier.fillMaxWidth(),
-                                            ) {
-                                                rowItems.forEach { item ->
-                                                    hopInCard(item, Modifier.weight(1f))
-                                                }
-                                                repeat(hopInColumns - rowItems.size) {
-                                                    Spacer(Modifier.weight(1f))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(34.dp))
-                            }
-                        }
-                    }
+                item(key = "home_content_start_spacing", contentType = "spacer") {
+                    Spacer(
+                        Modifier.height(
+                            WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 72.dp,
+                        ),
+                    )
                 }
 
                 if (!launchHold && !catalogAvailable && activeHomeServiceName == null) {

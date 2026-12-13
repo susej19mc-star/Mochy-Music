@@ -59,7 +59,7 @@ class StudioParts(
     internal var statusTop = 0f
     internal var density: Density = Density(1f)
     internal var fullCover = false
-    internal var barStyle = PlayerBottomBarStyle.STACK
+    internal var barStyle = com.mochyy.mochymusic.constants.DefaultFlagshipBottomBarStyle
 
     fun layout(): TileLayout = tileLayout(width, height, density, anchors, fullCover, barStyle)
 

@@ -65,14 +65,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
 import com.mochyy.mochymusic.ui.component.SettingsHighlight
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsGridPages
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageRoute
@@ -260,29 +258,24 @@ internal fun SettingsGridContent(
             text = stringResource(R.string.settings_grid_section_integrations_module),
         )
         Column(verticalArrangement = Arrangement.spacedBy(SettingsGridGap)) {
-            Row(
+            SettingsGridCard(
+                title = stringResource(R.string.integrations),
+                iconRes = R.drawable.integration,
+                selected = selected == IntegrationsRoute,
+                transformKey = if (enableExpandTransform) settingsCardTransformKey(IntegrationsRoute) else null,
+                onClick = { openFromGridCard(IntegrationsRoute) },
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(SettingsGridGap),
-            ) {
-                SettingsGridCard(
-                    title = stringResource(R.string.integrations),
-                    iconRes = R.drawable.integration,
-                    selected = selected == IntegrationsRoute,
-                    transformKey = if (enableExpandTransform) settingsCardTransformKey(IntegrationsRoute) else null,
-                    onClick = { openFromGridCard(IntegrationsRoute) },
-                    modifier = Modifier.weight(1f),
-                    artwork = { IntegrationsCardArtwork() },
-                )
-                SettingsGridCard(
-                    title = stringResource(R.string.settings_modules_category),
-                    iconRes = R.drawable.library_add,
-                    selected = selected == ModulesRoute,
-                    transformKey = if (enableExpandTransform) settingsCardTransformKey(ModulesRoute) else null,
-                    onClick = { openFromGridCard(ModulesRoute) },
-                    modifier = Modifier.weight(1f),
-                    artwork = { ModuleManagerCardArtwork() },
-                )
-            }
+                artwork = { IntegrationsCardArtwork() },
+            )
+            SettingsGridCard(
+                title = stringResource(R.string.settings_modules_category),
+                iconRes = R.drawable.library_add,
+                selected = selected == ModulesRoute,
+                transformKey = if (enableExpandTransform) settingsCardTransformKey(ModulesRoute) else null,
+                onClick = { openFromGridCard(ModulesRoute) },
+                modifier = Modifier.fillMaxWidth(),
+                artwork = { ModuleManagerCardArtwork() },
+            )
 
             // Device integration opens as an overlay sheet, so it does not use a page container transform
             SettingsGridCard(
@@ -294,28 +287,6 @@ internal fun SettingsGridContent(
                 modifier = Modifier.fillMaxWidth(),
                 artwork = { DeviceIntegrationCardArtwork() },
             )
-
-            if (ModuleFeed.FeedUrl.isNotBlank()) {
-                SettingsGridCard(
-                    title = stringResource(R.string.settings_module_store),
-                    iconRes = R.drawable.puzzle,
-                    selected = selected == ModuleBrowserRoute,
-                    transformKey = if (enableExpandTransform) settingsCardTransformKey(ModuleBrowserRoute) else null,
-                    onClick = { openFromGridCard(ModuleBrowserRoute) },
-                    modifier = Modifier.fillMaxWidth(),
-                    artwork = {
-                        Image(
-                            painter = rememberResourcePainter(R.drawable.mochy_discord),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(end = 18.dp, top = 8.dp)
-                                .fillMaxHeight(),
-                        )
-                    },
-                )
-            }
 
             ModuleSettingsGridPages(
                 open = openFromGridCard,

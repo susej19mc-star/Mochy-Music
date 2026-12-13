@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -122,17 +123,16 @@ internal fun IconsSection() {
             exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
         ) {
             Column {
-                AppIconFamily.entries.forEach { family ->
-                    FamilyIcons(
-                        family = family,
-                        picked = picked,
-                        customColor = customColors[family] ?: AppIconColor.entries.first(),
-                        art = art,
-                        customizing = customizing == family,
-                        onPick = ::pick,
-                        onCustomize = { customizing = if (customizing == family) null else family },
-                    )
-                }
+                val family = AppIconFamily.Anime
+                FamilyIcons(
+                    family = family,
+                    picked = picked,
+                    customColor = customColors[family] ?: AppIconColor.entries.first(),
+                    art = art,
+                    customizing = customizing == family,
+                    onPick = ::pick,
+                    onCustomize = { customizing = if (customizing == family) null else family },
+                )
                 Text(
                     text = stringResource(R.string.customise_icons_caption),
                     style = CaptionStyle,
@@ -249,7 +249,12 @@ private fun FamilyIcons(
         enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
         exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
     ) {
-        ColorSwatches(selected = customColor, onPick = { color -> onPick(AppIcon.custom(family, color)) })
+        ColorSwatches(
+            selected = customColor,
+            transparentSelected = picked.family == family && picked.background == null,
+            onPick = { color -> onPick(AppIcon.custom(family, color)) },
+            onTransparent = { onPick(AppIcon.presets.first { it.family == family && it.background == null }) },
+        )
     }
 }
 
@@ -327,9 +332,14 @@ private fun CustomizeButton(open: Boolean, onClick: () -> Unit) {
     )
 }
 
-// the twelve custom colours; tapping one puts the family's art on it straight away
+// custom colours and a transparent background; tapping one applies it to the launcher icon
 @Composable
-private fun ColorSwatches(selected: AppIconColor, onPick: (AppIconColor) -> Unit) {
+private fun ColorSwatches(
+    selected: AppIconColor,
+    transparentSelected: Boolean,
+    onPick: (AppIconColor) -> Unit,
+    onTransparent: () -> Unit,
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
@@ -341,6 +351,39 @@ private fun ColorSwatches(selected: AppIconColor, onPick: (AppIconColor) -> Unit
                 row.forEach { color -> Swatch(color = color, selected = color == selected, onClick = { onPick(color) }) }
             }
         }
+        TransparentSwatch(selected = transparentSelected, onClick = onTransparent)
+    }
+}
+
+@Composable
+private fun TransparentSwatch(selected: Boolean, onClick: () -> Unit) {
+    val name = stringResource(R.string.app_icon_anime_transparent)
+    val ring by animateColorAsState(if (selected) TileRingPicked else TileRing, tween(220), label = "transparentSwatchRing")
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .pressBounce(interaction, pressedScale = 0.95f)
+            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+            .semantics {
+                contentDescription = name
+                this.selected = selected
+            },
+    ) {
+        Box(
+            modifier = Modifier
+                .size(SwatchSize)
+                .clip(CircleShape)
+                .drawBehind {
+                    val stroke = 2.dp.toPx()
+                    val color = Color.White.copy(alpha = 0.45f)
+                    drawLine(color, Offset(0f, 0f), Offset(size.width, size.height), stroke)
+                    drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), stroke)
+                }
+                .border(if (selected) 2.dp else 1.dp, ring, CircleShape),
+        )
+        Text(text = name, style = CaptionStyle, color = Color.White.copy(alpha = 0.8f))
     }
 }
 

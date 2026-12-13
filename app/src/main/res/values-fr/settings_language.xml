@@ -127,7 +127,7 @@
     <string name="customise_icons_caption">L\'écran d\'accueil peut mettre quelques secondes à afficher la nouvelle icône. Ouvrir Mochy depuis celle-ci utilise aussi cette icône.</string>
     <string name="app_icon_family_mark">Mochy</string>
     <string name="app_icon_family_outline">Mochy contour</string>
-    <string name="app_icon_family_anime">Mochy anime</string>
+    <string name="app_icon_family_anime">Fele (Vector)</string>
     <string name="app_icon_default">Par défaut</string>
     <string name="app_icon_white">Blanc</string>
     <string name="app_icon_black">Noir</string>
@@ -138,10 +138,10 @@
     <string name="app_icon_outline_black">Noir</string>
     <string name="app_icon_outline_material">Material U</string>
     <string name="app_icon_outline_transparent">Transparent</string>
-    <string name="app_icon_anime_white">Mochy blanc</string>
-    <string name="app_icon_anime_dark">Mochy sombre</string>
-    <string name="app_icon_anime_material">Mochy Material U</string>
-    <string name="app_icon_anime_transparent">Mochy transparent</string>
+    <string name="app_icon_anime_white">Fele blanc</string>
+    <string name="app_icon_anime_dark">Fele sombre</string>
+    <string name="app_icon_anime_material">Fele Material U</string>
+    <string name="app_icon_anime_transparent">Fele transparent</string>
     <string name="customise_icons_show_all">Afficher toutes les icônes</string>
     <string name="customise_icons_show_less">Afficher moins d\'icônes</string>
     <string name="app_icon_customize">Personnaliser</string>
@@ -218,4 +218,8 @@
     <string name="ai_artists_hint">Ils restent exclus de l\'accueil, de la radio et de la lecture auto. Appuyez sur l\'un d\'eux pour le réintégrer.</string>
     <string name="ai_artists_empty">Rien ici pour l\'instant. Si un titre par IA passe entre les mailles, ouvrez le menu du lecteur et appuyez sur « Musique générée par IA ».</string>
     <string name="ai_artists_show_again">Réafficher</string>
+    <string name="customise_change_background">Changer l’arrière-plan</string>
+    <string name="wallpaper_choose_image">Choisir une image de l’appareil</string>
+    <string name="wallpaper_reset_background">Rétablir l’arrière-plan</string>
+    <string name="profile_background">Arrière-plan</string>
 </resources>

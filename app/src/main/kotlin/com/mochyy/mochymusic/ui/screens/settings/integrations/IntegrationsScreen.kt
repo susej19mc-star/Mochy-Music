@@ -20,6 +20,7 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AccountNameKey
 import com.mochyy.mochymusic.modules.graph.Slot
+import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.modules.graph.SlotCandidates
 import com.mochyy.mochymusic.scrobble.ScrobbleSite
 import com.mochyy.mochymusic.ui.screens.settings.appmanager.appManagerRoute
@@ -45,7 +46,10 @@ fun IntegrationsScreen(navController: NavController, modules: ModulesViewModel =
     val entries by modules.entries.collectAsState()
     // a row only shows once something installed can back it: the catalog for youtube music, an account module for the rest
     val hasCatalog = remember(entries) { entries.any { SlotCandidates.isCatalog(it.module) } }
-    val accounts = remember(entries) { entries.filter { SlotCandidates.integration(it.module) != null }.map { it.module.info.name } }
+    val accounts = remember(entries) {
+        entries.filter { it.id == ServiceIds.SPOTIFY && SlotCandidates.integration(it.module) != null }
+            .map { it.module.info.name }
+    }
     val ytSignedIn = rememberYouTubeSignedIn()
     val ytName by rememberPreference(AccountNameKey, "")
     val ytDesc = if (ytSignedIn) {

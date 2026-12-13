@@ -62,12 +62,6 @@ import kotlinx.coroutines.launch
 
 const val NowPlayingSettingsRoute = "now_playing_settings"
 
-// what customize answers to when a search or the related row asks for its top bar card
-const val TopBarHighlightKey = "Top Bar on player"
-
-// the same for its bottom bar card
-const val BottomBarHighlightKey = "Bottom Bar on player"
-
 // settings > now playing: what the open player shows around the song, its badge, lyrics, videos and canvas
 @Composable
 fun NowPlayingSettingsScreen(navController: NavController) {
@@ -346,18 +340,6 @@ private fun relatedItems(navController: NavController): List<SettingsItem> {
             title = stringResource(R.string.appearance_lyrics_animation),
             icon = painterResource(R.drawable.lyrics),
             onClick = { openCustomise("Lyrics animation") },
-        ),
-        linkItem(
-            key = "Hide Top Bar status bar player",
-            title = stringResource(R.string.settings_hide_top_bar),
-            icon = painterResource(R.drawable.tune),
-            onClick = { openCustomise(TopBarHighlightKey) },
-        ),
-        linkItem(
-            key = "Hide Bottom Bar navigation bar player",
-            title = stringResource(R.string.settings_hide_bottom_bar),
-            icon = painterResource(R.drawable.tune),
-            onClick = { openCustomise(BottomBarHighlightKey) },
         ),
     )
 }

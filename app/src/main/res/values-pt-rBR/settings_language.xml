@@ -128,7 +128,7 @@ da capa</string>
     <string name="customise_icons_caption">A tela inicial pode levar alguns segundos para exibir o novo ícone. Abrir o Mochy por ele também fará com que o aplicativo inicie com esse ícone.</string>
     <string name="app_icon_family_mark">Mochy</string>
     <string name="app_icon_family_outline">Mochy contornado</string>
-    <string name="app_icon_family_anime">Mochy anime</string>
+    <string name="app_icon_family_anime">Fele (Vector)</string>
     <string name="app_icon_default">Padrão</string>
     <string name="app_icon_white">Branco</string>
     <string name="app_icon_black">Preto</string>
@@ -139,10 +139,10 @@ da capa</string>
     <string name="app_icon_outline_black">Preto</string>
     <string name="app_icon_outline_material">Material U</string>
     <string name="app_icon_outline_transparent">Transparente</string>
-    <string name="app_icon_anime_white">Mochy branco</string>
-    <string name="app_icon_anime_dark">Mochy escuro</string>
-    <string name="app_icon_anime_material">Mochy Material U</string>
-    <string name="app_icon_anime_transparent">Mochy transparente</string>
+    <string name="app_icon_anime_white">Fele branco</string>
+    <string name="app_icon_anime_dark">Fele escuro</string>
+    <string name="app_icon_anime_material">Fele Material U</string>
+    <string name="app_icon_anime_transparent">Fele transparente</string>
     <string name="customise_icons_show_all">Mostrar todos os ícones</string>
     <string name="customise_icons_show_less">Mostrar menos ícones</string>
     <string name="app_icon_customize">Personalizar</string>
@@ -219,4 +219,8 @@ das letras</string>
     <string name="ai_artists_hint">Eles não aparecem na página inicial, no rádio nem na reprodução automática. Toque em um artista para voltar a incluí-lo.</string>
     <string name="ai_artists_empty">Ainda não há nada aqui. Quando aparecer uma música gerada por IA, abra o menu do player e toque em Esta é uma música gerada por IA.</string>
     <string name="ai_artists_show_again">Mostrar novamente</string>
+    <string name="customise_change_background">Alterar plano de fundo</string>
+    <string name="wallpaper_choose_image">Escolher imagem do dispositivo</string>
+    <string name="wallpaper_reset_background">Redefinir plano de fundo</string>
+    <string name="profile_background">Plano de fundo</string>
 </resources>

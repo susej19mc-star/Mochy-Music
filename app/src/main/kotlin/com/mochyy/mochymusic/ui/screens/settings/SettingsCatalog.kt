@@ -13,7 +13,7 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.scrobbleServiceRoute
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+import com.mochyy.mochymusic.ui.screens.gesture.FontHighlightKey
 
 internal data class SettingsEntry(
     val title: String,
@@ -44,7 +44,6 @@ internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
     SettingsCategoryDef("integrations", IntegrationsRoute, R.string.integrations, R.drawable.integration),
     SettingsCategoryDef("devices", DeviceIntegrationRoute, R.string.devices_title, R.drawable.cast_connected),
     SettingsCategoryDef("modules", "modules", R.string.settings_modules_category, R.drawable.library_add),
-    SettingsCategoryDef("module_store", ModuleBrowserRoute, R.string.settings_module_store, R.drawable.puzzle),
 )
 
 internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
@@ -60,7 +59,6 @@ internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
         "integrations" -> "integrations"
         "devices", "device_integration" -> "devices"
         "modules" -> "modules"
-        "store", "module_store", "module_browser" -> "module_store"
         else -> clean
     }
     return SettingsCategoriesCatalog.firstOrNull { it.id == mapped || it.route == clean }
@@ -112,15 +110,14 @@ internal val LocalizedSettingsTitles = mapOf(
     "Cover rounding" to R.string.customise_cover_rounding,
     "Playlist styles" to R.string.customise_playlist_styles,
     "Player styles" to R.string.customise_player_styles,
-    "Home styles" to R.string.customise_home_styles,
     "Element blur" to R.string.customise_element_blur,
     "Animation speed" to R.string.customise_animation_speed,
-    "Top Bar on player" to R.string.customise_top_bar,
     "Gesture" to R.string.customise_gesture,
     "Swipe right" to R.string.customise_swipe_right,
     "Swipe left" to R.string.customise_swipe_left,
     "Swipe down anywhere to close" to R.string.customise_swipe_down_anywhere,
     "Open with your finger" to R.string.customise_swipe_up_follows,
+    "Icons" to R.string.customise_icons,
 )
 
 internal val LocalizedSettingsPages = mapOf(
@@ -151,12 +148,12 @@ internal val SettingsIndex = listOf(
     SettingsEntry("Animation", "Customisation", "customisation_settings", "transition motion off reduce disable"),
     SettingsEntry("Animation speed", "Customisation", "customisation_settings", "faster slower duration scale motion"),
     SettingsEntry("Lyrics animation", "Customisation", "customisation_settings", "lyrics style 1 2 boring plain shader glow wave agsl letters"),
-    SettingsEntry("Top Bar on player", "Customisation", "customisation_settings", "status bar hide clock battery player top"),
     SettingsEntry("Gesture", "Customisation", "customisation_settings", "swipe slide song list left right queue library download play next playlist details"),
     SettingsEntry("Swipe right", "Customisation", "customisation_settings", "slide song list queue library download play next playlist details action"),
     SettingsEntry("Swipe left", "Customisation", "customisation_settings", "slide song list queue library download play next playlist details action"),
     SettingsEntry("Swipe down anywhere to close", "Customisation", "customisation_settings", "player close dismiss swipe down pull gesture anywhere"),
     SettingsEntry("Open with your finger", "Customisation", "customisation_settings", "player open swipe up mini player follow finger speed velocity gesture"),
+    SettingsEntry("Icons", "Customisation", "customisation_settings", "launcher app icon Fele Vector", R.string.customise_icons),
 
     // App behaviour
     SettingsEntry("App behaviour", "App behaviour", "general_settings", "general app language updates network data library privacy"),

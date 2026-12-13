@@ -123,7 +123,7 @@
     <string name="customise_icons_caption">主屏幕可能需要几秒钟才会显示新图标，从新图标打开 Mochy 也会以此图标启动。</string>
     <string name="app_icon_family_mark">Mochy</string>
     <string name="app_icon_family_outline">Mochy 描边</string>
-    <string name="app_icon_family_anime">动漫 Mochy</string>
+    <string name="app_icon_family_anime">Fele (Vector)</string>
     <string name="app_icon_default">默认</string>
     <string name="app_icon_white">白色</string>
     <string name="app_icon_black">黑色</string>
@@ -134,10 +134,10 @@
     <string name="app_icon_outline_black">黑色</string>
     <string name="app_icon_outline_material">Material u</string>
     <string name="app_icon_outline_transparent">透明</string>
-    <string name="app_icon_anime_white">Mochy 白色</string>
-    <string name="app_icon_anime_dark">Mochy 深色</string>
-    <string name="app_icon_anime_material">Mochy Material U</string>
-    <string name="app_icon_anime_transparent">Mochy 透明</string>
+    <string name="app_icon_anime_white">Fele 白色</string>
+    <string name="app_icon_anime_dark">Fele 深色</string>
+    <string name="app_icon_anime_material">Fele Material U</string>
+    <string name="app_icon_anime_transparent">Fele 透明</string>
     <string name="customise_icons_show_all">显示全部图标</string>
     <string name="customise_icons_show_less">显示更少图标</string>
     <string name="app_icon_customize">自定义</string>
@@ -214,4 +214,8 @@
     <string name="ai_artists_hint">它们不会出现在首页、电台和自动播放中。点按一个可将其恢复。</string>
     <string name="ai_artists_empty">这里还没有内容。当有 AI 歌曲漏网时，打开播放器菜单并点按“这是 AI 音乐”。</string>
     <string name="ai_artists_show_again">再次显示</string>
+    <string name="customise_change_background">更改背景</string>
+    <string name="wallpaper_choose_image">从设备选择图片</string>
+    <string name="wallpaper_reset_background">重置背景</string>
+    <string name="profile_background">背景</string>
 </resources>

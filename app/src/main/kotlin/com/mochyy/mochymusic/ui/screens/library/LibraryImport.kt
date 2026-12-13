@@ -62,8 +62,6 @@ import kotlin.math.ceil
 /** The services the banner flows past - the ones an account can be imported from. */
 private val BannerServices = listOf(
     AccountService.SPOTIFY,
-    AccountService.APPLE_MUSIC,
-    AccountService.TIDAL,
     AccountService.YOUTUBE_MUSIC,
 )
 
@@ -85,9 +83,9 @@ internal fun ImportSource.service(): AccountService? = when (this) {
 internal val ImportedTabServices = listOf(
     ImportSource.SPOTIFY,
     ImportSource.YOUTUBE_MUSIC,
-    ImportSource.APPLE_MUSIC,
-    ImportSource.TIDAL,
 )
+
+private val RemovedAccountImportSources = setOf(ImportSource.APPLE_MUSIC, ImportSource.TIDAL)
 
 /** A service's name on a half-width card, where "YouTube Music" next to its icon would be cut off. */
 internal val ImportSource.cardLabel: String
@@ -117,120 +115,21 @@ internal fun ImportSourceIcon(source: ImportSource, size: Dp, modifier: Modifier
     }
 }
 
-// the banner at the top of the all and imported tabs, idle it invites an import with the services' icons flowing past and opens the import sheet, and while an import runs it's replaced by its progress
+/** Shows import progress while work is active; the animated import promotion is removed. */
 @Composable
 fun LibraryImportBanner(
     progress: ImportProgress,
-    onOpenSheet: () -> Unit,
     onOpenProgress: () -> Unit,
     modifier: Modifier = Modifier,
-    onDismiss: (() -> Unit)? = null,
 ) {
-    Crossfade(
-        targetState = progress.isRunning,
-        label = "libraryImportBanner",
-        modifier = modifier
-            .fillMaxWidth()
-            .animateContentSize(),
-    ) { running ->
-        if (running) {
-            ImportProgressBanner(progress = progress, onClick = onOpenProgress)
-        } else {
-            ImportPromoBanner(onClick = onOpenSheet, onDismiss = onDismiss)
-        }
-    }
-}
-
-@Composable
-private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = null) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(BannerShape)
-            .background(SearchColors.Tile)
-            .clickable(role = Role.Button, onClick = onClick),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 22.dp),
-        ) {
-            ProviderMarquee()
-            Spacer(Modifier.height(20.dp))
-            Text(
-                text = stringResource(R.string.lib_import_banner_title),
-                color = SearchColors.Primary,
-                fontSize = 21.sp,
-                lineHeight = 25.sp,
-                letterSpacing = (-0.4).sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 22.dp),
-            )
-        }
-        if (onDismiss != null) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(10.dp)
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .clickable(role = Role.Button, onClick = onDismiss),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.close),
-                    contentDescription = stringResource(R.string.close),
-                    tint = SearchColors.Primary,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
-    }
-}
-
-// the services' icons in a row that carries on past both edges of the card moving left forever, one set of icons is its own period so the row slides one set's width before starting over, moved in a graphics layer so it costs a redraw a frame and no recomposition
-@Composable
-private fun ProviderMarquee(modifier: Modifier = Modifier) {
-    val tile = 56.dp
-    val gap = 14.dp
-    val setWidth = (tile + gap) * BannerServices.size
-    val setPx = with(LocalDensity.current) { setWidth.toPx() }
-
-    val obscured = com.mochyy.mochymusic.LocalAppContentObscured.current
-    val travel = if (obscured.value) {
-        androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    } else {
-        rememberInfiniteTransition(label = "providerMarquee").animateFloat(
-            initialValue = 0f,
-            targetValue = setPx,
-            animationSpec = infiniteRepeatable(tween(MarqueeMsPerIcon * BannerServices.size, easing = LinearEasing)),
-            label = "providerMarqueeTravel",
-        )
-    }
-
-    // moves for as long as the library is open, bounded so it repaints the strip and not the whole screen and both glass bars on every frame
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().height(tile).clipToBounds().damageBoundary()) {
-        // Enough sets to cover the card plus the one that slides out of view.
-        val sets = ceil(maxWidth / setWidth).toInt() + 1
-        Row(
-            modifier = Modifier
-                .wrapContentWidth(align = Alignment.Start, unbounded = true)
-                .graphicsLayer { translationX = -travel.value },
-            horizontalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            repeat(sets) {
-                BannerServices.forEach { service ->
-                    ProviderSquircle(service, size = tile)
-                }
-            }
-        }
+    if (progress.isRunning) {
+        ImportProgressBanner(progress = progress, onClick = onOpenProgress, modifier = modifier)
     }
 }
 
 /** The banner while an import runs: a white bar and what it is doing. */
 @Composable
-private fun ImportProgressBanner(progress: ImportProgress, onClick: () -> Unit) {
+private fun ImportProgressBanner(progress: ImportProgress, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val total = progress.totalTracks
     val done = minOf(progress.processedTracks, total)
     val fraction = animateFloatAsState(
@@ -240,7 +139,7 @@ private fun ImportProgressBanner(progress: ImportProgress, onClick: () -> Unit) 
     )
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(BannerShape)
             .background(SearchColors.Tile)

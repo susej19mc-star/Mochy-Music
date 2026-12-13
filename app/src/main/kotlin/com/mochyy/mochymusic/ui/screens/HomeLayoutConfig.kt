@@ -71,20 +71,29 @@ fun HomeSection.toSlot(): HomeCategorySlot = when (this) {
 }
 
 /**
- * Applies the user's saved Home category order and hidden set to the default interleaved section list.
- * When no custom order is saved, preserves Home's default interleaved layout while still omitting hidden slots.
+ * Keeps Home to the six requested shelves. A saved order can rearrange these shelves, while
+ * legacy hidden preferences and every other category are ignored.
  */
+private val VisibleHomeSlots = listOf(
+    HomeCategorySlot.AccountPlaylists,
+    HomeCategorySlot.History,
+    HomeCategorySlot.MostPlayed,
+    HomeCategorySlot.AllTimeHits,
+    HomeCategorySlot.DiscoverFeed,
+    HomeCategorySlot.ArtistList,
+)
+
 fun applyHomeLayout(
     defaultSections: List<HomeSection>,
     orderRaw: String,
     hiddenRaw: String,
 ): List<HomeSection> {
-    val hidden = HomeCategorySlot.parseHidden(hiddenRaw)
-    if (orderRaw.isBlank()) {
-        return if (hidden.isEmpty()) defaultSections else defaultSections.filter { it.toSlot() !in hidden }
-    }
+    val hidden = HomeCategorySlot.parseHidden(hiddenRaw) - VisibleHomeSlots.toSet()
     val grouped = defaultSections.groupBy { it.toSlot() }
-    val order = HomeCategorySlot.parseOrder(orderRaw)
+    val savedOrder = if (orderRaw.isBlank()) VisibleHomeSlots else {
+        HomeCategorySlot.parseOrder(orderRaw).filter { it in VisibleHomeSlots }
+    }
+    val order = (savedOrder + VisibleHomeSlots.filter { it !in savedOrder }).distinct()
     return buildList {
         for (slot in order) {
             if (slot in hidden) continue

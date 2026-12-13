@@ -128,13 +128,20 @@ internal fun UserProfilePage(
     val popup = LocalZoomOutOverlayState.current
     val statusBarTop = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
     val name = idCardName(username)
+    val (profileWallpaper) = com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.ProfileBackgroundKey, "")
     val openEditor = { popup.showEditProfileSheet(currentName = username, currentPhoto = photo) }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .background(com.mochyy.mochymusic.ui.component.wallpaperColor(profileWallpaper) ?: Color.Black),
     ) {
+        com.mochyy.mochymusic.ui.component.SelectedWallpaperImage(profileWallpaper)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
         Spacer(Modifier.height(statusBarTop + 64.dp))
         Box(
             modifier = Modifier
@@ -209,6 +216,7 @@ internal fun UserProfilePage(
         ArtistsSection(state, viewModel, navController)
         // room to scroll the last row clear of the mini player and the nav bar
         Spacer(Modifier.height(180.dp))
+        }
     }
 }
 

@@ -136,14 +136,12 @@ import com.mochyy.mochymusic.constants.ProfileCardNumberKey
 import com.mochyy.mochymusic.constants.ProfileJoinedEpochDayKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.constants.UsernameKey
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
 import com.mochyy.mochymusic.ui.component.BlurDirection
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeContentInset
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.glassRoot
-import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
 import com.mochyy.mochymusic.ui.screens.profile.ProfileMorphHost
 import com.mochyy.mochymusic.ui.screens.profile.rememberProfileMorphState
 import com.mochyy.mochymusic.ui.screens.profiles.CardLook
@@ -151,7 +149,6 @@ import com.mochyy.mochymusic.ui.screens.profiles.LocalProfileSheet
 import com.mochyy.mochymusic.ui.screens.profile.zoomsAwayFor
 import com.mochyy.mochymusic.ui.screens.recap.DateLong
 import com.mochyy.mochymusic.ui.screens.recap.Emphasized
-import com.mochyy.mochymusic.ui.screens.recap.GiantTextState
 import com.mochyy.mochymusic.ui.screens.recap.IdCardBack
 import com.mochyy.mochymusic.ui.screens.recap.RecapAnchors
 import com.mochyy.mochymusic.ui.screens.recap.RecapAvailability
@@ -164,24 +161,17 @@ import com.mochyy.mochymusic.ui.screens.recap.StoryDark
 import com.mochyy.mochymusic.ui.screens.recap.StoryDots
 import com.mochyy.mochymusic.ui.screens.recap.StoryTextDark
 import com.mochyy.mochymusic.ui.screens.recap.easeOutCubic
-import com.mochyy.mochymusic.ui.screens.recap.giantText
 import com.mochyy.mochymusic.ui.screens.recap.go
 import com.mochyy.mochymusic.ui.screens.recap.lerpF
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
-import com.mochyy.mochymusic.core.updater.DiscordUrl
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
-import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
 import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
-import com.mochyy.mochymusic.ui.screens.update.showUpdateSheet
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -250,7 +240,6 @@ fun ProfileScreen(navController: NavController) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val zoomOutState = LocalZoomOutOverlayState.current
-    val updateState by rememberUpdateState()
     val obscured = LocalAppContentObscured.current
     val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
     val statusBarTop = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
@@ -332,10 +321,6 @@ fun ProfileScreen(navController: NavController) {
 
     // hold the clock whenever the header isn't visible (scrolled away, profile/switcher open, or player covering) so zero frames burn idle
     val time = rememberRecapTime(running = !storyCovering, held = { headerCovered || profile.holdsPage || profileSheet.isOpen || obscured.value })
-    val measurer = rememberTextMeasurer()
-    val giant = remember {
-        GiantTextState("MOCHY", filledRows = 0..0).apply { color = { lerp(HeaderSurfaceText, StoryTextDark, expand) } }
-    }
 
     // whether there's a recap waiting, so the pull hint can say so now and then
     var recapWaiting by remember { mutableStateOf(false) }
@@ -634,7 +619,6 @@ fun ProfileScreen(navController: NavController) {
                             }
                             .then(if (landscape) Modifier.clipEndRounded(cornerPx) else Modifier)
                             .drawBehind { drawRect(lerp(HeaderSurfaceDark, StoryDark, expand)) }
-                            .giantText(giant, time, measurer, centerY = { windowHeight / 2f - rootOnScreen.y })
                             .recapDots(color = { lerp(HeaderSurfaceDots, StoryDots, expand) }),
                     ) {
                         // the card: tilts with the finger, drifts a little on its own, flips to the barcode
@@ -880,7 +864,6 @@ fun ProfileScreen(navController: NavController) {
                             zoomOutState.dismissAll()
                             navController.navigate("developer_space?person=$personIndex")
                         }
-                        val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
 
                         SectionHeading(stringResource(R.string.profile_section_what_to_do))
                         Row(
@@ -900,47 +883,8 @@ fun ProfileScreen(navController: NavController) {
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        Spacer(Modifier.height(12.dp))
-                        MascotBannerCard(
-                            mascotRes = R.drawable.mochy_box,
-                            title = stringResource(R.string.profile_module_store),
-                            onClick = {
-                                navController.navigate(
-                                    if (ModuleFeed.FeedUrl.isNotBlank()) ModuleBrowserRoute else "modules",
-                                )
-                            },
-                        )
-
                         Spacer(Modifier.height(26.dp))
-                        SectionHeading(stringResource(R.string.profile_section_mochy_stuff))
-                        VersionCard(
-                            hasUpdate = hasUpdate,
-                            onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        MascotBannerCard(
-                            mascotRes = R.drawable.mochy_discord,
-                            eyebrow = stringResource(R.string.profile_join_bar_eyebrow),
-                            title = stringResource(R.string.profile_join_bar_title),
-                            contentDescription = stringResource(R.string.profile_discord_cd),
-                            onClick = { context.openDevUrl(DiscordUrl) },
-                        )
-                        Spacer(Modifier.height(12.dp))
                         DeveloperCard(onClick = { zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpace) })
-                        Spacer(Modifier.height(12.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            SupportTile(
-                                onClick = { zoomOutState.showSupportSheet() },
-                                modifier = Modifier.weight(1f),
-                            )
-                            PlaygroundTile(
-                                onClick = { navController.navigate(DevPlaygroundRoute) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
                         Spacer(Modifier.height(180.dp))
                     }
                     },
@@ -996,22 +940,7 @@ fun ProfileScreen(navController: NavController) {
                         .fillMaxWidth()
                         .padding(start = HomeContentInset, end = HomeContentInset, top = statusBarTop + TopBarLogoTop),
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = "Mochy",
-                        tint = Color.White,
-                        modifier = Modifier
-                            .size(width = 31.dp, height = 34.dp)
-                            .graphicsLayer {
-                                val k = 1f - collapseProgress * 0.18f
-                                scaleX = k
-                                scaleY = k
-                                transformOrigin = TransformOrigin(0f, 0.5f)
-                                alpha = if (landscape) 1f else easeOutCubic((collapseProgress * 1.8f).coerceIn(0f, 1f))
-                            },
-                    )
                     if (showTopBarGreeting) {
-                        Spacer(Modifier.width(9.dp))
                         Text(
                             text = stringResource(R.string.profile_greeting_format, stringResource(MochyGreeting.currentRes), accountName.ifBlank { stringResource(R.string.profile_greeting_fallback) }),
                             style = PageTitle.copy(
@@ -1236,7 +1165,7 @@ private fun ActionTile(
 
 @Composable
 private fun MascotBannerCard(
-    mascotRes: Int,
+    mascotRes: Int?,
     title: String,
     onClick: () -> Unit,
     eyebrow: String? = null,
@@ -1254,17 +1183,19 @@ private fun MascotBannerCard(
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .padding(start = 16.dp, end = 20.dp),
     ) {
-        Image(
-            painter = rememberResourcePainter(mascotRes),
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .align(Alignment.Bottom)
-                .padding(top = 8.dp)
-                .fillMaxHeight()
-                .width(86.dp),
-        )
-        Spacer(Modifier.width(14.dp))
+        if (mascotRes != null) {
+            Image(
+                painter = rememberResourcePainter(mascotRes),
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.Bottom)
+                    .padding(top = 8.dp)
+                    .fillMaxHeight()
+                    .width(86.dp),
+            )
+            Spacer(Modifier.width(14.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             if (eyebrow != null) {
                 Text(
@@ -1370,13 +1301,6 @@ private fun VersionCard(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = null,
-                        tint = Color(0xFFA0A0A0),
-                        modifier = Modifier.size(width = 16.dp, height = 17.5.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.profile_version_label),
                         style = TextStyle(
@@ -1551,50 +1475,6 @@ private fun SupportTile(
     ) {
         Text(
             text = stringResource(R.string.profile_support_project),
-            style = TextStyle(
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                lineHeight = 19.sp,
-                letterSpacing = (-0.3).sp,
-                color = Color(0xFFEAEAEA),
-            ),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.BottomStart),
-        )
-    }
-}
-
-@Composable
-private fun PlaygroundTile(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier = modifier
-            .height(112.dp)
-            .tactilePressScale(interaction)
-            .clip(RoundedCornerShape(CardCornerDp))
-            .background(PageCard)
-            .drawWithCache {
-                val tri = buildRoundedPolygonPath(
-                    center = Offset(size.width * 0.88f, size.height * 0.24f),
-                    radius = size.height * 0.56f,
-                    sides = 3,
-                    rotationDeg = -22f,
-                    cornerRatio = 0.28f,
-                )
-                onDrawBehind {
-                    drawPath(tri, color = Color(0xFF282F37))
-                }
-            }
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.profile_developer_playground),
             style = TextStyle(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,

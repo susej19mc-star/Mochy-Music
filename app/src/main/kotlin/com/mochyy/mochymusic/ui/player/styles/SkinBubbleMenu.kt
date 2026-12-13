@@ -197,7 +197,7 @@ internal fun BoxScope.SkinBubbleMenu(
                     bottom = if (atBottom) edge else 0.dp,
                 ),
         ) {
-            MenuChevron(open, buttonTones, buttonSize, pill = false, opensDown = !atBottom, onOpenChange = onOpenChange, art = art)
+            MenuChevron(open, buttonTones, buttonSize, pill = false, opensDown = !atBottom, onOpenChange = onOpenChange, art = art, onDirectClick = actions.onOtherMenu)
         }
     }
 }

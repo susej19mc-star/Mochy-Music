@@ -82,4 +82,8 @@
     <string name="customise_player_gestures">Pemutar</string>
     <string name="customise_player_gestures_desc">Cara pemutar yang terbuka menanggapi geseran</string>
     <string name="customise_swipe_down_anywhere">Geser ke bawah di mana saja untuk menutup</string>
+    <string name="customise_change_background">Ubah latar belakang</string>
+    <string name="wallpaper_choose_image">Pilih gambar dari perangkat</string>
+    <string name="wallpaper_reset_background">Atur ulang latar belakang</string>
+    <string name="profile_background">Latar belakang</string>
 </resources>

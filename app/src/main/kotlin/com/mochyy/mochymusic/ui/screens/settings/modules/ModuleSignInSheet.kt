@@ -11,6 +11,7 @@ import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.MochyModule
 import com.mochyy.mochymusic.module.ServiceHeaders
 import com.mochyy.mochymusic.module.ServiceIds
+import com.mochyy.mochymusic.modules.graph.SlotCandidates
 import com.mochyy.mochymusic.modules.security.ModuleUrlGuard
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.screens.settings.importsync.CaptureWebContent
@@ -20,11 +21,11 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.spotifySignedInCooki
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 
-// domains belonging to mochy's own logins that an untrusted third-party module can't hijack via shared webview cookies
+// hosts belonging to built-in sign-ins that untrusted modules can't hijack via shared WebView cookies
 private val ProtectedSignInHosts = setOf(
     "google.com", "youtube.com", "googleapis.com", "discord.com", "discordapp.com",
     "spotify.com", "dropbox.com", "onedrive.live.com", "live.com", "microsoftonline.com",
-    "last.fm", "libre.fm", "listenbrainz.org", "musicbrainz.org", "feed.mochy.fun", "mochy-module-feed.mochyy.workers.dev",
+    "last.fm", "libre.fm", "listenbrainz.org", "musicbrainz.org",
 )
 
 private fun isAllowedSignInUrl(url: String, trusted: Boolean): Boolean {
@@ -39,6 +40,10 @@ private fun isAllowedSignInUrl(url: String, trusted: Boolean): Boolean {
 fun PopupSheetState.showModuleSignInSheet(module: MochyModule, viewModel: ModulesViewModel, onDone: (AccountState) -> Unit) {
     val spec = module.signIn ?: return
     val id = module.info.id
+    if (SlotCandidates.integration(module) != null && id != ServiceIds.SPOTIFY) {
+        onDone(AccountState.Expired("Only Spotify and YouTube Music accounts can be connected."))
+        return
+    }
     val trusted = (id == ServiceIds.APPLE_MUSIC || id == ServiceIds.SPOTIFY) && viewModel.isOfficialOrBuiltIn(id)
     if (!isAllowedSignInUrl(spec.startUrl, trusted) || spec.sessionOrigins.any { !isAllowedSignInUrl(it, trusted) }) {
         onDone(AccountState.Expired("lol nice try"))

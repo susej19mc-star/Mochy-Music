@@ -67,7 +67,7 @@ import kotlin.math.sin
 
 private val EffectRed = LabColors.Nodes[9]
 
-// the pause, play, forward and backward fades: a picture of the curve, the switch, its length and the layered effect
+// play and skip fades: a picture of the curve, the switch, its length and the layered effect
 @Composable
 fun TransportFadeSection() {
     val (enabled, onEnabledChange) = rememberPreference(TransportFadeEnabledKey, defaultValue = true)

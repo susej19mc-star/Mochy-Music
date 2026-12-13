@@ -298,6 +298,8 @@ val EssentialPackKey = stringPreferencesKey("essentialPack")
 val ModulePackPromptedKey = booleanPreferencesKey("modulePackPrompted")
 val UsernameKey = stringPreferencesKey("username")
 val ProfilePicUriKey = stringPreferencesKey("profilePicUri")
+val AppBackgroundKey = stringPreferencesKey("appBackground")
+val ProfileBackgroundKey = stringPreferencesKey("profileBackground")
 val AutoDownloadOnLikeKey = booleanPreferencesKey("autoDownloadOnLike")
 val SimilarContent = booleanPreferencesKey("similarContent")
 val DontSkipOnFailureKey = booleanPreferencesKey("dontSkipOnFailure")
@@ -905,6 +907,9 @@ enum class PlayerBottomBarStyle(val displayName: String) {
     VOLUME("Volume"),
 }
 
+// Mornye shows the volume slider and lyrics/device/queue shortcuts below the transport controls.
+val DefaultFlagshipBottomBarStyle = PlayerBottomBarStyle.VOLUME
+
 val PlayerBottomBarStyleKey = stringPreferencesKey("playerBottomBarStyle")
 
 // the new flagship keeps its own bottom bar, so it shows the volume bar it was designed with even where classic has the cards
@@ -942,13 +947,9 @@ val ButtonStyleKey = stringPreferencesKey("buttonStyle")
 
 val PlayerCoverStyleKey = stringPreferencesKey("playerCoverStyle")
 
-// cover style to use when the user hasn't picked one, edge to edge art leans on the backdrop blur which needs api 31, so below that squared reads far better, and an explicit choice still wins on every device
+// The Mornye-style player keeps album art as a centered square above the transport controls.
 val DefaultPlayerCoverStyle: PlayerCoverStyle
-    get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        PlayerCoverStyle.EDGE_TO_EDGE
-    } else {
-        PlayerCoverStyle.SQUARED
-    }
+    get() = PlayerCoverStyle.SQUARED
 
 val ShowBigDiscStylesKey = booleanPreferencesKey("showBigDiscStyles")
 
@@ -1454,13 +1455,11 @@ val BlurStrengthPxKey = floatPreferencesKey("blurStrengthPx")
 val ElementBlurKey = booleanPreferencesKey("elementBlur")
 // how fast animations run on top of android's own animation speed, 1 means just follow android
 val AnimationSpeedKey = floatPreferencesKey("animationSpeed")
-// the phone's status bar over the open player, off hides it on every player style, the ipod too
+// System bars stay visible over the open player on every style.
 val PlayerStatusBarKey = booleanPreferencesKey("playerStatusBar")
-// out of the box the open player runs to the top of the screen with the status bar hidden
-const val PlayerStatusBarDefault = false
-// the phone's navigation bar under the open player, off hides it like the player always has
+const val PlayerStatusBarDefault = true
 val PlayerNavBarKey = booleanPreferencesKey("playerNavBar")
-const val PlayerNavBarDefault = false
+const val PlayerNavBarDefault = true
 // no update popup on home and no update notification, the updater page still shows what's new when opened
 val HideUpdateNoticeKey = booleanPreferencesKey("hideUpdateNotice")
 val AudioQualityBadgeDevKey = booleanPreferencesKey("audioQualityBadgeDev")
@@ -1488,11 +1487,6 @@ const val LyricsCacheWipeGeneration = 1
 val DiscordCanvasFpsKey = intPreferencesKey("discordPresenceCanvasFps")
 val DiscordCanvasSizeKey = intPreferencesKey("discordPresenceCanvasSize")
 
-// which version of the module store's terms was agreed to; 0 means never, and a newer version asks again
-val ModuleStoreTermsKey = intPreferencesKey("moduleStoreTerms")
-
-// experimental: the module store answers as it would a fork, to see that page without building one
-val SimulateForkKey = booleanPreferencesKey("simulateFork")
 
 val AppFontModeKey = stringPreferencesKey("appFontMode")
 val CustomFontIdKey = stringPreferencesKey("customFontId")

@@ -405,21 +405,7 @@ private fun PictureView(picture: PresencePicture) {
             AsyncImage(model = picture.sourceUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = fill)
         }
 
-        PresencePicture.Logo -> {
-            Box(fill.background(Color(0xFF1A1A1A))) {
-                Image(
-                    painter = painterResource(R.drawable.ic_launcher_mark),
-                    contentDescription = "Mochy",
-                    contentScale = ContentScale.Crop,
-                    // the launcher picture has a safe margin around it, the github copy is cropped the same
-                    modifier =
-                        fill.graphicsLayer {
-                            scaleX = 1.5f
-                            scaleY = 1.5f
-                        },
-                )
-            }
-        }
+        PresencePicture.Logo -> Box(fill.background(Color(0xFF1A1A1A)))
 
         is PresencePicture.Status -> {
             StatusBadge(picture, fill)

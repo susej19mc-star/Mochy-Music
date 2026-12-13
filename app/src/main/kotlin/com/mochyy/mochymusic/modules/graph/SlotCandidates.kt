@@ -10,6 +10,7 @@ import com.mochyy.mochymusic.module.IntegrationCapability
 import com.mochyy.mochymusic.module.MochyModule
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.module.ServiceIntegrationModule
+import com.mochyy.mochymusic.module.ServiceIds
 import com.mochyy.mochymusic.module.bridge.BridgedModule
 import com.mochyy.mochymusic.modules.AudioModule
 import com.mochyy.mochymusic.modules.ModuleEntry
@@ -72,7 +73,8 @@ object SlotCandidates {
             Slot.Artist to ids(::isCanvas),
             Slot.ArtistPhoto to ids(::isCover),
             Slot.AlbumInfo to ids(::isAlbumInfo),
-            Slot.Accounts to withCatalog(ids { integration(it) != null }),
+            // only Spotify account linking is exposed here; YouTube Music uses the catalog account flow
+            Slot.Accounts to withCatalog(ids { it.info.id == ServiceIds.SPOTIFY && integration(it) != null }),
             Slot.Sync to withCatalog(ids { caps(it).any(SyncCaps::contains) }),
             Slot.Import to withCatalog(ids { IntegrationCapability.Playlists in caps(it) }),
             Slot.Share to withCatalog(ids { IntegrationCapability.LinkCopy in caps(it) }),

@@ -1,1 +1,1 @@
-A Material 3 YouTube Music client for Android
+Mochy Music fork by realidkroo · Material 3 Android music player

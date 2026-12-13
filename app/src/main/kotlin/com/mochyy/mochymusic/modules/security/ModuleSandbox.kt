@@ -64,10 +64,6 @@ import com.mochyy.mochymusic.constants.PersistentShuffleAcrossQueuesKey
 import com.mochyy.mochymusic.constants.PlayVideoBackgroundKey
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyleKey
-import com.mochyy.mochymusic.constants.PlayerNavBarDefault
-import com.mochyy.mochymusic.constants.PlayerNavBarKey
-import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
-import com.mochyy.mochymusic.constants.PlayerStatusBarKey
 import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.constants.PlayerStyleKey
 import com.mochyy.mochymusic.constants.PlayerSwipeDownAnywhereKey
@@ -166,14 +162,14 @@ internal object SafeModuleRoutes {
         "mochy_settings", "audio_lab", "equalizer", "audio_fx", "audio_stage", "audio_quality",
         "audio_pass", "crossmix_settings", "playback_settings", "now_playing_settings",
         "general_settings", "customisation_settings", "gesture_settings", "storage_settings",
-        "integrations", "modules", "module_browser",
+        "integrations", "modules",
     )
 
     val SafeSettingsRoutes = setOf(
         "mochy_settings", "audio_lab", "equalizer", "audio_fx", "audio_stage", "audio_quality",
         "audio_pass", "crossmix_settings", "playback_settings", "now_playing_settings",
         "general_settings", "customisation_settings", "gesture_settings", "storage_settings",
-        "integrations", "modules", "module_browser",
+        "integrations", "modules",
     )
 
     private val Aliases = mapOf(
@@ -201,8 +197,6 @@ internal object SafeModuleRoutes {
         "downloaded" to "auto_playlist/downloaded",
         "top" to "top_playlist/50",
         "cached" to "cache_playlist/cached",
-        "store" to "module_browser",
-        "module_store" to "module_browser",
     )
 
     private val AutoKinds = setOf("liked", "downloaded", "uploaded")
@@ -213,7 +207,7 @@ internal object SafeModuleRoutes {
         "login", "youtube_sync", "backup", "proxy_settings", "cipher_settings",
         "account_import", "import_sync", "import_providers", "import_tunemymusic", "import_progress",
         "integrations_settings", "discord", "scrobble_service", "setup", "dev_playground", "experimental_settings",
-        "playback_diagnostics", "modules", "module", "module_browser",
+        "playback_diagnostics", "modules", "module",
     )
 
     /** validates and normalises a route a module asks to open; null when forbidden or malformed */
@@ -369,8 +363,6 @@ internal object SafeAppSettings {
         Toggle("animations", "customisation", "Animations", "UI motion and smooth transitions", EnableElementBlurAnimatorKey, default = true),
         Slider("animationspeed", "customisation", "Animation speed", "Scale transition duration", AnimationSpeedKey, default = 1f, min = 0.5f, max = 2f, step = 0.1f, unit = "x"),
         Toggle("slimnavbar", "customisation", "Slim navigation bar", "Compact bottom tab pill", SlimNavBarKey, default = false),
-        Toggle("playerstatusbar", "customisation", "Top bar on player", "Show status bar over the open player", PlayerStatusBarKey, default = PlayerStatusBarDefault),
-        Toggle("playernavbar", "customisation", "Nav bar on player", "Show system navigation bar under the open player", PlayerNavBarKey, default = PlayerNavBarDefault),
         Toggle("swipedownanywhere", "customisation", "Swipe down anywhere to close", "Pull down anywhere on the player to dismiss", PlayerSwipeDownAnywhereKey, default = false),
         Toggle("swipeupfollows", "customisation", "Open with your finger", "Drag the mini player smoothly with your thumb", PlayerSwipeUpFollowsKey, default = false),
         Toggle("highrefreshrate", "customisation", "High refresh rate", "Use 90/120 Hz during smooth player animations", EnableHighRefreshRateKey, default = true),

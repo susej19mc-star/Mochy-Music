@@ -14,15 +14,7 @@ add_library(usb1 STATIC
 target_include_directories(usb1 PUBLIC third_party/libusb/libusb PRIVATE third_party/libusb/android third_party/libusb/libusb/os)
 target_compile_options(usb1 PRIVATE -std=gnu11 -O2 -w -fPIC)
 
-add_library(mochypass SHARED usb_pass.cpp usb_io_usbfs.cpp usb_io_libusb.cpp exclusive_pass.cpp store_guard.cpp)
-if(DEFINED STORE_GUARD_DIR)
-    target_include_directories(mochypass PRIVATE "${STORE_GUARD_DIR}")
-    target_compile_definitions(mochypass PRIVATE HAS_STORE_GUARD_DATA=1)
-endif()
-# set by the release build type only, the one build signed with the release key
-if(STORE_GUARD_SIGNED)
-    target_compile_definitions(mochypass PRIVATE STORE_GUARD_SIGNED=1)
-endif()
+add_library(mochypass SHARED usb_pass.cpp usb_io_usbfs.cpp usb_io_libusb.cpp exclusive_pass.cpp)
 target_compile_options(mochypass PRIVATE -O2 -Wall -fvisibility=hidden)
 # aaudio is opened at runtime, so only the log and the loader are linked; that keeps the library loadable on android 7
 target_link_libraries(mochypass usb1 log dl)

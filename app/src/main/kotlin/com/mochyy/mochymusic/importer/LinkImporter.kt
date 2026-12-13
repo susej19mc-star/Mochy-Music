@@ -32,6 +32,8 @@ enum class LinkSource(val label: String, val example: String) {
     SOUNDCLOUD("SoundCloud", "https://soundcloud.com/…/sets/…"),
 }
 
+internal val AvailableLinkSources = listOf(LinkSource.SPOTIFY, LinkSource.YOUTUBE)
+
 class LinkImportException(message: String) : Exception(message)
 
 /**
@@ -95,10 +97,6 @@ object LinkImporter {
         val text = link.trim().lowercase()
         return when {
             "spotify" in text || "spoti.fi" in text -> LinkSource.SPOTIFY
-            "music.apple.com" in text || "itunes.apple.com" in text || "apple.co/" in text -> LinkSource.APPLE_MUSIC
-            "tidal.com" in text -> LinkSource.TIDAL
-            "deezer" in text || "dzr.page.link" in text -> LinkSource.DEEZER
-            "soundcloud.com" in text -> LinkSource.SOUNDCLOUD
             "youtube.com" in text || "youtu.be" in text -> LinkSource.YOUTUBE
             else -> null
         }
@@ -114,7 +112,7 @@ object LinkImporter {
             LinkSource.DEEZER -> fetchDeezer(resolved)
             LinkSource.YOUTUBE -> fetchYouTube(resolved)
             LinkSource.SOUNDCLOUD -> SoundCloudLink.fetch(resolved)
-            null -> throw LinkImportException("Paste a Spotify, Apple Music, Tidal, Deezer, YouTube Music or SoundCloud link.")
+            null -> throw LinkImportException("Paste a Spotify or YouTube Music link.")
         }
     }
 

@@ -63,7 +63,6 @@ import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
-import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -565,23 +564,26 @@ private fun ColumnScope.AboutSheetContent(
                         .background(MenuRowSurface)
                         .padding(horizontal = 18.dp, vertical = 16.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.about_app_description),
-                    fontSize = 15.sp,
-                    lineHeight = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.4).sp,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.about_app_description),
+                        fontSize = 15.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.4).sp,
+                    )
+                    Text(
+                        text = stringResource(R.string.about_orangesound_origin),
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    )
+                }
             }
 
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_actions))
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AboutPillRow(
-                    text = stringResource(R.string.about_support_me),
-                    onClick = { popup.showSupportSheet() },
-                )
                 AboutPillRow(
                     text = stringResource(R.string.about_github),
                     onClick = { context.openUrl(GithubRepoUrl) },

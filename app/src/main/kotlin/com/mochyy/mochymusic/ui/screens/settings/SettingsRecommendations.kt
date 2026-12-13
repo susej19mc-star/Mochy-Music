@@ -50,7 +50,6 @@ import com.mochyy.mochymusic.constants.CrossmixMode
 import com.mochyy.mochymusic.constants.DataSaverKey
 import com.mochyy.mochymusic.constants.DiscordAccessTokenKey
 import com.mochyy.mochymusic.constants.FloatingLyricsKey
-import com.mochyy.mochymusic.constants.HomeStyleKey
 import com.mochyy.mochymusic.constants.LarpModeKey
 import com.mochyy.mochymusic.constants.LastFMSessionKey
 import com.mochyy.mochymusic.constants.LibreFmSessionKey
@@ -250,14 +249,6 @@ private val RecommendedOptions = listOf(
         icon = { painterResource(R.drawable.palette) },
         highlight = "Player styles",
         applies = untouched(PlayerStyleKey),
-    ),
-    RecommendedSetting(
-        titleRes = R.string.settings_rec_home_style,
-        pageRes = R.string.settings_customisation_category,
-        route = "customisation_settings",
-        icon = { painterResource(R.drawable.home) },
-        highlight = "Home styles",
-        applies = untouched(HomeStyleKey),
     ),
     RecommendedSetting(
         titleRes = R.string.settings_rec_gestures,

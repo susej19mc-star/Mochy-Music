@@ -41,7 +41,7 @@ private const val PickHoldLevel = 0.35f
 // the shortest the old song's last stretch down can be once the picked one is ready
 private const val PickOutMinMs = 200f
 
-// fades and crossmix effects for pause, play and skips, so stopping or switching songs eases out instead of cutting
+// fade and crossmix effects for play and skips; pause remains an immediate transport action
 @UnstableApi
 class TransportTransitions(
     // the service rebuilds its scope after a stop, so it's looked up each time
@@ -102,50 +102,11 @@ class TransportTransitions(
     }
 
     fun pause() {
+        // A pause is immediate. Play and skip transitions can still use their configured fades.
         val player = host.player
-        if (phase == Phase.Pausing) {
-            // a second press means now
-            finishPause(player, rewindTo = null)
-            return
-        }
-        if (!player.playWhenReady) {
-            stopFade()
-            return
-        }
-        if (!shouldFade(player)) {
-            stopFade()
-            player.pause()
-            return
-        }
-        // a service scope that's already been cancelled would never run the fade, so the pause happens at once
-        if (!scope.isActive) {
-            stopFade()
-            player.pause()
-            return
-        }
-        val from = currentLevel()
-        stopFade(keepVolume = true)
-        val anchor = player.currentPosition
-        val songId = player.currentMediaItem?.mediaId
-        val processor = armOut(player, lengthMs)
-        pauseAnchorMs = anchor
-        phase = Phase.Pausing
-        _playIntent.value = false
-        job = scope.launch {
-            val done = runFade(player, lengthMs) { p ->
-                if (player.currentMediaItem?.mediaId != songId) return@runFade false
-                heard = from * (1f - smoothstep(p))
-                level = if (processor != null) from * tailFade(p) else heard
-                true
-            }
-            // another song picked mid-fade wins over the pause
-            if (!done) {
-                stopFade()
-                return@launch
-            }
-            settleTails(processor)
-            finishPause(player, rewindTo = anchor)
-        }
+        stopFade()
+        player.pause()
+        _playIntent.value = null
     }
 
     fun play() {
@@ -382,23 +343,6 @@ class TransportTransitions(
             phase = Phase.Idle
             _playIntent.value = null
         }
-    }
-
-    private fun finishPause(player: ExoPlayer, rewindTo: Long?) {
-        job?.cancel()
-        job = null
-        level = 0f
-        applyLevel(player)
-        player.pause()
-        disarm()
-        // the effect let the song run on under it; play picks up where pause was pressed
-        if (rewindTo != null && rewindTo >= 0) player.seekTo(rewindTo)
-        level = 1f
-        heard = 1f
-        applyLevel(player)
-        pauseAnchorMs = null
-        phase = Phase.Idle
-        _playIntent.value = null
     }
 
     // echo and reverb tails ring past the end of the move, so the renderer fades its whole mix out before the stop

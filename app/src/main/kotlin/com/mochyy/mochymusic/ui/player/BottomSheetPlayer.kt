@@ -381,7 +381,10 @@ private fun PlayerSheet(
     // the colours the flagship's backdrop and cover fade drift between
     val ambient = rememberAmbientColors()
     // what sits under the play buttons: the card deck or the volume bar
-    val (barStyle, onBarStyle) = rememberEnumPreference(FlagshipBottomBarStyleKey, PlayerBottomBarStyle.STACK)
+    val (barStyle, onBarStyle) = rememberEnumPreference(
+        FlagshipBottomBarStyleKey,
+        com.mochyy.mochymusic.constants.DefaultFlagshipBottomBarStyle,
+    )
     val cardLook = FlagshipCardLook
     StudioCameraEffect(studio, studioCapture, studioPieces, barStyle)
     // while the bar is edited both its styles are built, each lifted off the player for the editor
@@ -1470,9 +1473,12 @@ private fun PlayerSheet(
                             // only while the sheet is up, during a slide the title's root position moves every frame and the header morph reading it recomposed with it
                             onTitlePositioned = { if (state.isExpanded && !isTurntable) songInfoSourceRect = it },
                             onChevronPositioned = { if (state.isExpanded && !isTurntable && chevronButtonRect != it) chevronButtonRect = it },
-                            isExpandMenuOpen = { showExpandMenu },
+                            isExpandMenuOpen = { showActionMenu },
                             hideChevron = { lyricsMounted },
-                            onToggleExpandMenu = { showExpandMenu = !showExpandMenu },
+                            onToggleExpandMenu = {
+                                menuFromLyrics = false
+                                showActionMenu = true
+                            },
                             likeBurst = likeBurst,
                             sideAction = menuLayout.side,
                             sideActive = menuActionActive(menuLayout.side),

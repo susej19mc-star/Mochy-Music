@@ -33,7 +33,6 @@ import com.mochyy.mochymusic.ui.menu.rememberResyncAll
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.constants.HideLibraryImportBannerKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
@@ -108,7 +107,6 @@ fun LibraryHomeScreen(
     }
 
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
-    val (hideImportBanner, onHideImportBannerChange) = rememberPreference(HideLibraryImportBannerKey, defaultValue = false)
 
     var query by remember { mutableStateOf(TextFieldValue()) }
     // filtered off the main thread so typing in a large library never stalls the keyboard frame
@@ -216,13 +214,11 @@ fun LibraryHomeScreen(
                         playlists = playlists.size,
                         playlistCovers = playlists.take(2).flatMap { it.thumbnails },
                         likedSongs = likedSongs,
-                        importBanner = if (!hideImportBanner || importProgress.isRunning) {
+                        importBanner = if (importProgress.isRunning) {
                             {
                                 LibraryImportBanner(
                                     progress = importProgress,
-                                    onOpenSheet = openImportSheet,
                                     onOpenProgress = openImportProgress,
-                                    onDismiss = { onHideImportBannerChange(true) },
                                     modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
                                 )
                             }

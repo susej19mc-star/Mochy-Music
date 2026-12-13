@@ -57,10 +57,6 @@ import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
 import com.mochyy.mochymusic.constants.EnableProgressiveBlurKey
 import com.mochyy.mochymusic.constants.LyricsMotionStyle
 import com.mochyy.mochymusic.constants.LyricsMotionStyleKey
-import com.mochyy.mochymusic.constants.PlayerNavBarDefault
-import com.mochyy.mochymusic.constants.PlayerNavBarKey
-import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
-import com.mochyy.mochymusic.constants.PlayerStatusBarKey
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -297,46 +293,6 @@ private fun lyricStyleNameRes(style: LyricsMotionStyle): Int = when (style) {
     LyricsMotionStyle.LEGACY -> R.string.appearance_style_2
     LyricsMotionStyle.BORING -> R.string.customise_style_boring
     LyricsMotionStyle.PLAIN -> R.string.customise_style_plain
-}
-
-// the phone's status bar over the open player
-@Composable
-internal fun TopBarSection(modifier: Modifier = Modifier) {
-    val (shown, onShown) = rememberPreference(PlayerStatusBarKey, defaultValue = PlayerStatusBarDefault)
-    Column(modifier.fillMaxWidth()) {
-        EffectCard(
-            title = stringResource(R.string.customise_top_bar),
-            checked = shown,
-            onCheckedChange = onShown,
-            preview = { StatusBarPreview(shown) },
-        ) {
-            Text(
-                text = stringResource(R.string.customise_top_bar_desc),
-                style = CaptionStyle,
-                color = Color.White.copy(alpha = 0.5f),
-            )
-        }
-    }
-}
-
-// the phone's navigation bar under the open player
-@Composable
-internal fun BottomBarSection(modifier: Modifier = Modifier) {
-    val (shown, onShown) = rememberPreference(PlayerNavBarKey, defaultValue = PlayerNavBarDefault)
-    EffectCard(
-        title = stringResource(R.string.customise_bottom_bar),
-        checked = shown,
-        onCheckedChange = onShown,
-        floatingPreview = true,
-        preview = { NavBarPreview(shown) },
-        modifier = modifier,
-    ) {
-        Text(
-            text = stringResource(R.string.customise_bottom_bar_desc),
-            style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
-        )
-    }
 }
 
 // a card with a switch in its corner, what it controls on the left and a live preview peeking up on the right

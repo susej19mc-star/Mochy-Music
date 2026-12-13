@@ -5,6 +5,8 @@ package com.mochyy.mochymusic.ui.component
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
@@ -30,7 +33,13 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import coil3.compose.AsyncImage
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.constants.ProfilePicUriKey
+import com.mochyy.mochymusic.profiles.Profiles
+import com.mochyy.mochymusic.utils.rememberPreference
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -318,12 +327,35 @@ internal fun RowScope.NavTab(
             ),
         contentAlignment = Alignment.Center
     ) {
-        if (screen == Screens.Library) {
-            LibraryDownloadIcon { TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value } }
-        } else {
-            TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value }
+        when {
+            screen == Screens.Settings -> ProfileTabAvatar(iconSize, lit.value)
+            screen == Screens.Library -> LibraryDownloadIcon { TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value } }
+            else -> TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value }
         }
     }
+}
+
+@Composable
+private fun ProfileTabAvatar(size: androidx.compose.ui.unit.Dp, selectedProgress: Float) {
+    val profilePicUri by rememberPreference(ProfilePicUriKey, "")
+    val profiles by Profiles.profiles.collectAsState()
+    val activeId by Profiles.activeId.collectAsState()
+    val activeProfile = profiles.firstOrNull { it.id == activeId } ?: Profiles.active()
+    val imageUrl = profilePicUri.takeIf { it.isNotBlank() }
+        ?.let { if (it.contains("://")) it else "file://$it" }
+        ?: activeProfile?.avatarPath?.let { "file://$it" }
+
+    AsyncImage(
+        model = imageUrl,
+        placeholder = painterResource(R.drawable.person),
+        error = painterResource(R.drawable.person),
+        contentDescription = stringResource(R.string.settings),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .graphicsLayer { alpha = UnlitIconAlpha + (1f - UnlitIconAlpha) * selectedProgress },
+    )
 }
 
 /** a tab's two icons, the filled one fading in over the outline as the tab lights up */

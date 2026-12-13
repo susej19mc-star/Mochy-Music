@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the anime icons' splash: no icon of its own, so the system shows the launcher icon it was opened from and the intro bounces out of it -->
+    <!-- Use the selected Fele image as the system splash on Android 12+. -->
     <style name="Theme.App.Starting.Icon" parent="Theme.App.Starting">
-        <item name="android:windowSplashScreenAnimatedIcon">@null</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/fele</item>
     </style>
 
     <!-- Widget Theme for Android 12+ with Dynamic Colors -->

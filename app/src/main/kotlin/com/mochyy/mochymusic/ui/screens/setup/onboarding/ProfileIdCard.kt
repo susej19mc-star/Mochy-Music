@@ -136,12 +136,6 @@ internal fun ProfileIdCard(
                     .fillMaxHeight()
                     .padding(start = unit * 20f, top = unit * 15f, end = unit * 10f, bottom = unit * 14f),
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_mochy_mark),
-                    contentDescription = null,
-                    tint = mutedText,
-                    modifier = Modifier.size(width = unit * 14f, height = unit * 15.5f),
-                )
                 Spacer(Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -232,7 +226,7 @@ internal fun ProfileIdCard(
                 }
             }
             MarqueeStrip(
-                text = "MOCHY",
+                text = "ORANGESOUND",
                 color = if (silver) Color(0xFF2B2B30).copy(alpha = 0.78f) else Color(0xFFDCDCDC),
                 background = if (silver) Color.Black.copy(alpha = 0.16f) else Color(0xFF222222),
                 modifier = Modifier

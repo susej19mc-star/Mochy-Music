@@ -1,3 +1,4 @@
+// OrangeSound started as a fork of Mochy Music by realidkroo: https://github.com/realidkroo/mochy-music
 // App.kt
 
 package com.mochyy.mochymusic
@@ -91,6 +92,7 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         PreferencesCache.start(this, applicationScope)
+        applicationScope.launch(Dispatchers.IO) { com.mochyy.mochymusic.utils.AppIcons.migrateLegacySelection(this@App) }
         com.mochyy.mochymusic.profiles.ProfileIdentity.start(this, applicationScope)
         if (!isTelevision() && isMainProcess(this)) AppFonts.start(this, applicationScope)
         // tokens saved before the vault existed are sealed on the first start after the update

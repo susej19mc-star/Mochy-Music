@@ -18,6 +18,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.importer.LinkSource
+import com.mochyy.mochymusic.importer.AvailableLinkSources
 import com.mochyy.mochymusic.importer.account.AccountService
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
@@ -49,9 +50,7 @@ fun ImportProvidersScreen(
             items =
                 listOf(
                     AccountService.SPOTIFY,
-                    AccountService.APPLE_MUSIC,
                     AccountService.YOUTUBE_MUSIC,
-                    AccountService.TIDAL,
                 ).map { service ->
                     SettingsItem(
                         title = { Text(service.label) },
@@ -69,7 +68,7 @@ fun ImportProvidersScreen(
             title = stringResource(R.string.import_providers_link_header),
             style = SettingsGroupStyle.Grouped,
             items =
-                LinkSource.entries.map { source ->
+                AvailableLinkSources.map { source ->
                     SettingsItem(
                         title = { Text(source.label) },
                         highlightKey = source.label,

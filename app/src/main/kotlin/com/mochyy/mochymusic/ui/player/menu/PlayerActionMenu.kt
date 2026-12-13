@@ -114,6 +114,7 @@ fun PlayerActionMenu(
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
+    val repeatMode by playerConnection.repeatMode.collectAsState()
     val context = LocalContext.current
     val density = LocalDensity.current
 
@@ -484,6 +485,22 @@ fun PlayerActionMenu(
                         modifier = Modifier.weight(1f),
                     )
                 }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuRow(
+                    icon = if (repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) {
+                        R.drawable.repeat_one
+                    } else {
+                        R.drawable.repeat
+                    },
+                    title = stringResource(R.string.ps_action_repeat),
+                    onClick = playerConnection::toggleRepeat,
+                    trailing = {
+                        if (repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) {
+                            TrailingValue(stringResource(R.string.ps_style_repeat_one))
+                        }
+                    },
+                )
 
                 if (onFullVideo != null) {
                     Spacer(modifier = Modifier.height(SectionGap))

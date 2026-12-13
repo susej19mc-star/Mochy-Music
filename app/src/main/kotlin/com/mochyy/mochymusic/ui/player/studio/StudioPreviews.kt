@@ -159,7 +159,7 @@ internal fun FlagshipPreview(
     )
     val barStyle by rememberEnumPreference(
         FlagshipBottomBarStyleKey,
-        PlayerBottomBarStyle.STACK,
+        com.mochyy.mochymusic.constants.DefaultFlagshipBottomBarStyle,
     )
     val (showBottomCard) = rememberPreference(ShowPlayerBottomCardKey, defaultValue = true)
     val transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.THREE)

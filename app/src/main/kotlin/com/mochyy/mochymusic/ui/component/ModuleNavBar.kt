@@ -384,7 +384,7 @@ private fun routeFallbackIcon(target: BarTarget): Int = when (target) {
         target.route.startsWith("auto_playlist/liked") -> R.drawable.ic_untitled_heart
         target.route.startsWith("auto_playlist/downloaded") -> R.drawable.offline
         target.route.contains("playlist") -> R.drawable.queue_music
-        target.route == "modules" || target.route == "module_browser" -> R.drawable.library_add
+        target.route == "modules" -> R.drawable.library_add
         else -> R.drawable.library_music
     }
     is BarTarget.Tab -> R.drawable.home_filled

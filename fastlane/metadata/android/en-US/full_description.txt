@@ -1,4 +1,6 @@
-A Material 3 YouTube Music client for Android
+OrangeSound is based on Mochy Music by realidkroo (https://github.com/realidkroo/mochy-music).
+
+A Material 3 music client for Android
 
 <br><b>Features:</b>
 

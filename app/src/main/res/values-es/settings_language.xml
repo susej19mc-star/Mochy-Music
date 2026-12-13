@@ -127,7 +127,7 @@
     <string name="customise_icons_caption">Tu pantalla de inicio puede tardar unos segundos en mostrar el nuevo ícono.</string>
     <string name="app_icon_family_mark">Mochy</string>
     <string name="app_icon_family_outline">Mochy contorno</string>
-    <string name="app_icon_family_anime">Anime Mochy</string>
+    <string name="app_icon_family_anime">Fele (Vector)</string>
     <string name="app_icon_default">Predeterminado</string>
     <string name="app_icon_white">Blanco</string>
     <string name="app_icon_black">Negro</string>
@@ -138,10 +138,10 @@
     <string name="app_icon_outline_black">Negro</string>
     <string name="app_icon_outline_material">Material You</string>
     <string name="app_icon_outline_transparent">Transparente</string>
-    <string name="app_icon_anime_white">Mochy blanco</string>
-    <string name="app_icon_anime_dark">Mochy oscuro</string>
-    <string name="app_icon_anime_material">Mochy Material You</string>
-    <string name="app_icon_anime_transparent">Mochy transparente</string>
+    <string name="app_icon_anime_white">Fele blanco</string>
+    <string name="app_icon_anime_dark">Fele oscuro</string>
+    <string name="app_icon_anime_material">Fele Material You</string>
+    <string name="app_icon_anime_transparent">Fele transparente</string>
     <string name="customise_icons_show_all">Mostrar todos los íconos</string>
     <string name="customise_icons_show_less">Mostrar menos íconos</string>
     <string name="app_icon_customize">Personalizar</string>
@@ -200,4 +200,8 @@
     <string name="customise_lyrics_translation">Traducción</string>
     <string name="customise_lyrics_preview_translation">si yo fuera una piedra</string>
     <string name="settings_floating_lyrics">Letras flotantes</string>
+    <string name="customise_change_background">Cambiar fondo</string>
+    <string name="wallpaper_choose_image">Elegir imagen del dispositivo</string>
+    <string name="wallpaper_reset_background">Restablecer fondo</string>
+    <string name="profile_background">Fondo</string>
 </resources>

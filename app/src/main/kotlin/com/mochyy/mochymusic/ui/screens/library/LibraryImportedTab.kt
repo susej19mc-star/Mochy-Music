@@ -64,14 +64,15 @@ internal fun LazyListScope.libraryImportedTab(
     onOpenAlbums: (ImportSource) -> Unit,
     onManage: () -> Unit,
 ) {
-    item(key = "imported_banner") {
-        LibraryImportBanner(
-            progress = importProgress,
-            onOpenSheet = onOpenImportSheet,
-            onOpenProgress = onOpenImportProgress,
-            modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
-        )
-        Spacer(modifier = Modifier.height(22.dp))
+    if (importProgress.isRunning) {
+        item(key = "imported_banner") {
+            LibraryImportBanner(
+                progress = importProgress,
+                onOpenProgress = onOpenImportProgress,
+                modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
+            )
+            Spacer(modifier = Modifier.height(22.dp))
+        }
     }
 
     item(key = "imported_songs") {

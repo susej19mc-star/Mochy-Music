@@ -1,7 +1,7 @@
+// OrangeSound is a credited fork of Mochy Music by realidkroo: https://github.com/realidkroo/mochy-music
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
-import java.security.KeyStore
 import java.security.MessageDigest
 import java.net.URL
 
@@ -46,73 +46,6 @@ extensions.configure<ApplicationExtension> {
 
         buildConfigField("String", "LASTFM_API_KEY", "\"$lastFmKey\"")
         buildConfigField("String", "LASTFM_SECRET", "\"$lastFmSecret\"")
-
-        // the module store key stays out of BuildConfig/DEX and goes straight into a generated native C++ header with a per-build mask
-        val storeKey = localProperties.getProperty("MODULE_STORE_KEY") ?: System.getenv("MODULE_STORE_KEY") ?: ""
-        val expectedCertBytes: ByteArray = when {
-            hasReleaseSigning -> runCatching {
-                val ks = KeyStore.getInstance(KeyStore.getDefaultType())
-                releaseKeystore.inputStream().use { ks.load(it, releaseSecret("STORE_PASSWORD")!!.toCharArray()) }
-                val cert = ks.getCertificate(releaseSecret("KEY_ALIAS"))
-                MessageDigest.getInstance("SHA-256").digest(cert.encoded)
-            }.getOrDefault(ByteArray(0))
-            else -> (localProperties.getProperty("OFFICIAL_SIGNING_CERT_SHA256") ?: System.getenv("OFFICIAL_SIGNING_CERT_SHA256") ?: "")
-                .trim().replace(":", "").lowercase()
-                .takeIf { it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
-                ?.chunked(2)?.map { it.toInt(16).toByte() }?.toByteArray() ?: ByteArray(0)
-        }
-        val storeKeyBytes = storeKey.toByteArray(Charsets.UTF_8)
-        val storeGuardDir = layout.buildDirectory.dir("generated/store_guard").get().asFile
-        storeGuardDir.mkdirs()
-        fun deriveMask(seed: String, length: Int): ByteArray {
-            if (length <= 0) return ByteArray(0)
-            val out = ByteArray(length)
-            val sha = MessageDigest.getInstance("SHA-256")
-            var offset = 0
-            var block = 0
-            while (offset < length) {
-                val digest = sha.digest("$seed#$block".toByteArray(Charsets.UTF_8))
-                val take = minOf(digest.size, length - offset)
-                System.arraycopy(digest, 0, out, offset, take)
-                offset += take
-                block++
-            }
-            return out
-        }
-        fun toCArray(bytes: ByteArray): String =
-            if (bytes.isEmpty()) "0" else bytes.joinToString(", ") { "0x%02xu".format(it.toInt() and 0xff) }
-        val keyMask = deriveMask("store-key:${storeKey.length}:${storeKey.hashCode()}", storeKeyBytes.size)
-        val maskedKey = ByteArray(storeKeyBytes.size) { i ->
-            ((storeKeyBytes[i].toInt() xor keyMask[i].toInt() xor (i * 0x5A + 0xA5)) and 0xff).toByte()
-        }
-        val certMask = deriveMask("store-cert:${expectedCertBytes.contentHashCode()}", 32)
-        val maskedCert = ByteArray(32) { i ->
-            val raw = if (i < expectedCertBytes.size) expectedCertBytes[i].toInt() else 0
-            ((raw xor certMask[i].toInt() xor (i * 0x3D + 0x71)) and 0xff).toByte()
-        }
-        val headerContent = buildString {
-            appendLine("#pragma once")
-            appendLine("#include <cstddef>")
-            appendLine("#include <cstdint>")
-            appendLine("namespace {")
-            appendLine("constexpr size_t kStoreKeyLen = ${storeKeyBytes.size}u;")
-            appendLine("constexpr uint8_t kStoreMask[${maxOf(1, keyMask.size)}] = { ${toCArray(keyMask)} };")
-            appendLine("constexpr uint8_t kStoreData[${maxOf(1, maskedKey.size)}] = { ${toCArray(maskedKey)} };")
-            appendLine("constexpr int kRequireReleasePackage = ${if (hasReleaseSigning) 1 else 0};")
-            appendLine("constexpr int kHasExpectedCert = ${if (expectedCertBytes.size == 32) 1 else 0};")
-            appendLine("constexpr uint8_t kExpectedCertMask[32] = { ${toCArray(certMask)} };")
-            appendLine("constexpr uint8_t kExpectedCertData[32] = { ${toCArray(maskedCert)} };")
-            appendLine("}")
-        }
-        val headerFile = File(storeGuardDir, "store_guard_data.h")
-        if (!headerFile.exists() || headerFile.readText() != headerContent) {
-            headerFile.writeText(headerContent)
-        }
-        externalNativeBuild {
-            cmake {
-                arguments += "-DSTORE_GUARD_DIR=${storeGuardDir.absolutePath}"
-            }
-        }
 
         // libre.fm the same way, it takes any 32 character key and never checks the secret, so a build without its own like a fork or a ci run with no secrets gets one made from the app id instead of losing libre.fm
         fun libreFmStandIn(name: String) = MessageDigest.getInstance("MD5")
@@ -253,7 +186,6 @@ extensions.configure<ApplicationExtension> {
                 signingConfigs.getByName("debug")
             }
             // only this build type carries the release key, so only its store guard insists on the release id and certificate
-            externalNativeBuild { cmake { arguments += "-DSTORE_GUARD_SIGNED=ON" } }
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -268,7 +200,6 @@ extensions.configure<ApplicationExtension> {
             isProfileable = true
             signingConfig = signingConfigs.getByName("debug")
             // signed with the debug key, so the release-only store guard check would lock it out of the module store
-            externalNativeBuild { cmake { arguments -= "-DSTORE_GUARD_SIGNED=ON" } }
             // the provider modules only publish debug and release variants, without this resolving a profileable variant of the providers fails
             matchingFallbacks += listOf("release")
             proguardFiles("proguard-profileable.pro")

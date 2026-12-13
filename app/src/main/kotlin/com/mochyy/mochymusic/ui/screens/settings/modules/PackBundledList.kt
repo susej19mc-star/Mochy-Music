@@ -27,10 +27,10 @@ import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 
 /** why a bundled module can't be picked right now, or null when it can */
-internal fun bundledProblem(context: Context, module: BundledModule, storeReady: Boolean, isTaken: (String?) -> Boolean): String? = when {
+internal fun bundledProblem(context: Context, module: BundledModule, isTaken: (String?) -> Boolean): String? = when {
     module.problem != null -> module.problem
     isTaken(module.entry.moduleId) -> context.getString(R.string.pack_module_have_it)
-    module.entry.isStore && !storeReady -> context.getString(R.string.pack_module_store_signed_out)
+    module.entry.zipPath == null -> context.getString(R.string.pack_module_broken)
     else -> null
 }
 
@@ -58,7 +58,7 @@ internal fun PackBundledList(
             Column(Modifier.weight(1f)) {
                 Text(module.entry.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 Text(
-                    problem ?: stringResource(if (module.entry.isStore) R.string.modules_pack_module_from_store else R.string.modules_pack_module_in_pack),
+                    problem ?: stringResource(R.string.modules_pack_module_in_pack),
                     color = if (problem != null) Color(0xFFFFB340) else SearchColors.Secondary,
                     fontSize = 11.5.sp,
                     lineHeight = 15.sp,

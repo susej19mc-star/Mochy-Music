@@ -406,17 +406,17 @@ fun ProfileQuickPopupHost(controller: ProfileQuickPopupController) {
                             popupSheets.showEditHomeSheet()
                         },
                     )
-                } else {
-                    PopupActionRow(
-                        iconRes = R.drawable.settings,
-                        label = stringResource(R.string.settings),
-                        enabled = switchingId == null && !controller.isClosing,
-                        onClick = {
-                            controller.dismiss()
-                            navController.navigate(SettingsListRoute)
-                        },
-                    )
                 }
+
+                PopupActionRow(
+                    iconRes = R.drawable.settings,
+                    label = stringResource(R.string.settings),
+                    enabled = switchingId == null && !controller.isClosing,
+                    onClick = {
+                        controller.dismiss()
+                        navController.navigate(SettingsListRoute)
+                    },
+                )
 
                 // Local profile switcher group card matching the concept
                 if (otherProfiles.isNotEmpty()) {

@@ -1,5 +1,4 @@
-# Draws the pictures Mochy hands to Discord for its Rich Presence: the play/pause badge with a
-# ring that fills as the song goes, and the Mochy logo. Discord fetches them straight from this
+# Draws the play/pause badges used by Discord Rich Presence. Discord fetches them straight from this
 # repo on GitHub, so after changing them, bump VERSION (Discord keeps old copies by URL) and the
 # same number in discord/PresenceImages.kt, then push.
 #
@@ -67,24 +66,13 @@ def badge(progress: float, playing: bool) -> Image.Image:
     return im.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def logo() -> Image.Image:
-    # the launcher icon's visible middle, on its own background colour
-    res = ROOT / "app" / "src" / "main" / "res"
-    fg = Image.open(res / "mipmap-xxxhdpi" / "ic_launcher_foreground.png").convert("RGBA")
-    out = Image.new("RGBA", fg.size, (0x1A, 0x1A, 0x1A, 255))
-    out.alpha_composite(fg)
-    edge = fg.width // 6
-    return out.crop((edge, edge, fg.width - edge, fg.height - edge))
-
-
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for step in range(STEPS + 1):
         for playing in (True, False):
             name = f"status_{'playing' if playing else 'paused'}_{step:02d}.png"
             badge(step / STEPS, playing).save(OUT / name, optimize=True)
-    logo().save(OUT / "mochy.png", optimize=True)
-    print(f"wrote {2 * (STEPS + 1) + 1} images to {OUT.relative_to(ROOT)}")
+    print(f"wrote {2 * (STEPS + 1)} images to {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

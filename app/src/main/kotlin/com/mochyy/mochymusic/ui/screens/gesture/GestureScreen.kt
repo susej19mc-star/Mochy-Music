@@ -58,8 +58,6 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.constants.HomeStyle
-import com.mochyy.mochymusic.constants.HomeStyleKey
 import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.constants.PlayerStyleKey
 import com.mochyy.mochymusic.constants.PlaylistStyle
@@ -106,8 +104,6 @@ import com.mochyy.mochymusic.ui.component.SettingsPlacement
 import com.mochyy.mochymusic.ui.component.SettingsScroll
 import com.mochyy.mochymusic.ui.component.reveal
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
-import com.mochyy.mochymusic.ui.screens.settings.BottomBarHighlightKey
-import com.mochyy.mochymusic.ui.screens.settings.TopBarHighlightKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 
@@ -128,28 +124,25 @@ fun GestureScreen(navController: NavController) = CustomisationScreen(navControl
 // the customize page's parts in order, with what a search or a settings result can find each one by
 private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List<String>, val words: String) {
     ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
+    BACKGROUND(R.string.customise_change_background, listOf("Background", "Wallpaper"), "background wallpaper color image photo fondo imagen color"),
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
     PLAYLIST(R.string.customise_playlist_styles, listOf("Playlist styles"), "playlist styles flow classic minimal header"),
     PLAYER(R.string.customise_player_styles, listOf("Player styles"), "player styles flagship turntable ipod poster timeline lyrics editor customize"),
-    HOME(R.string.customise_home_styles, listOf("Home styles"), "home styles mochyy listen now hop in hero"),
     BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength"), "blur glass frosted progressive flat quality low high strength px"),
     ELEMENT_BLUR(R.string.customise_element_blur, listOf("Element blur"), "element blur lyrics lines cover zoom titles menus page swipes"),
     ANIMATION(R.string.appearance_animation, listOf("Animation", "Animation speed"), "animation speed motion transitions off faster slower"),
     LYRICS(R.string.appearance_lyrics_animation, listOf("Lyrics animation"), "lyrics animation style 1 2 boring plain shader glow wave"),
-    TOP_BAR(R.string.customise_top_bar, listOf(TopBarHighlightKey), "top bar status bar player clock battery icons hide"),
-    BOTTOM_BAR(R.string.customise_bottom_bar, listOf(BottomBarHighlightKey), "bottom bar navigation bar nav buttons gesture handle back home recents player hide"),
     GESTURE(R.string.customise_gesture, listOf("Gesture", "Swipe right", "Swipe left", "Swipe down anywhere to close"), "gesture swipe left right slide songs player close down");
 
     // launcher icons only switch on android 8+, where launchers draw adaptive icons
     val available: Boolean get() = this != ICONS || android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
 
     // every word typed has to show up in the section's english words, its names, or its title in the app's language
-    fun matches(query: String, shownTitle: String): Boolean {
-        val words = query.trim().lowercase().split(' ').filter { it.isNotBlank() }
-        if (words.isEmpty()) return true
+    fun matches(queryWords: List<String>, shownTitle: String): Boolean {
+        if (queryWords.isEmpty()) return true
         val haystack = (this.words + " " + keys.joinToString(" ") + " " + shownTitle).lowercase()
-        return words.all { it in haystack }
+        return queryWords.all { it in haystack }
     }
 }
 
@@ -159,6 +152,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
 fun CustomisationScreen(navController: NavController) {
     var query by rememberSaveable { mutableStateOf("") }
     val fontSectionState = rememberFontSectionState()
+    val (appWallpaper) = rememberPreference(com.mochyy.mochymusic.constants.AppBackgroundKey, "")
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
     val direction = LocalLayoutDirection.current
@@ -166,7 +160,8 @@ fun CustomisationScreen(navController: NavController) {
     val startInset = sideInsets.calculateStartPadding(direction)
     val endInset = sideInsets.calculateEndPadding(direction)
     val titles = CustomiseSection.entries.associateWith { stringResource(it.titleRes) }
-    val shown = CustomiseSection.entries.filter { it.available && it.matches(query, titles.getValue(it)) }
+    val queryWords = remember(query) { query.trim().lowercase().split(' ').filter { it.isNotBlank() } }
+    val shown = CustomiseSection.entries.filter { it.available && it.matches(queryWords, titles.getValue(it)) }
     val scroll = rememberScrollState()
     val settingsScroll = remember(scroll, statusTop) { SettingsScroll(scroll, statusTop + 16.dp) }
 
@@ -175,9 +170,10 @@ fun CustomisationScreen(navController: NavController) {
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(com.mochyy.mochymusic.ui.component.wallpaperColor(appWallpaper) ?: Color.Black)
                 .verticalScroll(scroll),
         ) {
+            com.mochyy.mochymusic.ui.component.SelectedWallpaperImage(appWallpaper)
             val landscape = maxWidth > maxHeight && maxWidth >= 600.dp
             Column(
                 modifier = Modifier
@@ -272,6 +268,14 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
     val pagerBleed = if (bleedPager) Modifier.bleedHorizontally(CustomisePageMargin) else Modifier
     when (section) {
         CustomiseSection.ICONS -> IconsSection()
+        CustomiseSection.BACKGROUND -> {
+            val (selection, onSelectionChange) = rememberPreference(com.mochyy.mochymusic.constants.AppBackgroundKey, "")
+            com.mochyy.mochymusic.ui.component.BackgroundPickerSection(
+                title = stringResource(R.string.customise_change_background),
+                selection = selection,
+                onSelectionChange = onSelectionChange,
+            )
+        }
         CustomiseSection.FONT -> FontSection(fontSectionState)
         CustomiseSection.ROUNDING -> {
             val (coverRadiusPx, onCoverRadiusChange) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
@@ -296,24 +300,10 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
             ) { PlaylistStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
         }
         CustomiseSection.PLAYER -> PlayerSection()
-        CustomiseSection.HOME -> {
-            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 25f)
-            val (homeStyle, onHomeStyleChange) = rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
-            StylePagerSection(
-                category = stringResource(R.string.customise_home_styles),
-                styles = HomeStyle.entries,
-                selected = homeStyle,
-                nameOf = { it.displayName },
-                onSelect = onHomeStyleChange,
-                modifier = pagerBleed,
-            ) { HomeStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
-        }
         CustomiseSection.BLUR -> BlurSection()
         CustomiseSection.ELEMENT_BLUR -> ElementBlurSection()
         CustomiseSection.ANIMATION -> AnimationSection()
         CustomiseSection.LYRICS -> LyricsStyleSection(modifier = pagerBleed)
-        CustomiseSection.TOP_BAR -> TopBarSection()
-        CustomiseSection.BOTTOM_BAR -> BottomBarSection()
         CustomiseSection.GESTURE -> GestureSection()
     }
 }
